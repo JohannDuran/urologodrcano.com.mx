@@ -1,4 +1,4 @@
-name: Deploy a GitHub Pages
+name: Deploy a VPS
 
 on:
   push:
@@ -7,40 +7,94 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: deploy-vps
+  cancel-in-progress: false
 
 jobs:
   build:
+    name: Lint y Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
         with:
-          version: 10
-      - uses: actions/setup-node@v4
+          version: 12
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm build
-      # Las rutas de la SPA (/blog, /procedimientos/...) funcionan en Pages sirviendo index.html como 404
-      - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Subir artefacto dist
+        uses: actions/upload-artifact@v4
         with:
+          name: dist
           path: dist
+          retention-days: 1
 
   deploy:
+    name: Desplegar en VPS
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Descargar artefacto dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Sincronizar dist/ al VPS por SSH/rsync
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_TARGET_DIR: ${{ secrets.VPS_TARGET_DIR }}
+        run: |
+          set -euo pipefail
+
+          for var in VPS_HOST VPS_USER VPS_SSH_KEY VPS_TARGET_DIR; do
+            if [ -z "${!var:-}" ]; then
+              echo "Error: falta configurar el secret $var en GitHub Actions." >&2
+              exit 1
+            fi
+          done
+
+          TARGET_DIR="${VPS_TARGET_DIR%/}"
+          if [ -z "$TARGET_DIR" ] || [ "$TARGET_DIR" = "/" ]; then
+            echo "Error: VPS_TARGET_DIR no puede estar vacío ni ser '/'." >&2
+            exit 1
+          fi
+
+          PORT="${VPS_PORT:-22}"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          trap 'rm -f ~/.ssh/id_deploy' EXIT
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+          ssh-keyscan -p "$PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/id_deploy -p "$PORT" "${VPS_USER}@${VPS_HOST}" "mkdir -p -- '${TARGET_DIR}'"
+
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/id_deploy -p ${PORT}" \
+            dist/ \
+            "${VPS_USER}@${VPS_HOST}:${TARGET_DIR}/"
