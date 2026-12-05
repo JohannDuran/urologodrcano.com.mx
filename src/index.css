@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/open-sans';
+
+@theme {
+  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca: morado del sitio original (#9822E6) con escala completa */
+  --color-brand-50: #f8eefe;
+  --color-brand-100: #f0dbfc;
+  --color-brand-200: #e2b9f9;
+  --color-brand-300: #ce8cf4;
+  --color-brand-400: #b55aee;
+  --color-brand-500: #9822e6;
+  --color-brand-600: #7f18c4;
+  --color-brand-700: #6713a0;
+  --color-brand-800: #4f1080;
+  --color-brand-900: #3a0c5e;
+  --color-brand-950: #230638;
+
+  --color-ink: #15101f;
+  --color-ink-soft: #584d66;
+  --color-surface: #f3f1f6;
+
+  --shadow-soft: 0 10px 40px -12px rgb(58 12 94 / 0.18);
+  --shadow-glow: 0 18px 40px -14px rgb(152 34 230 / 0.55);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.7;
+    }
+    80%,
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-brand-500 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Border Beam — adaptado de VengeanceUI (MIT, github.com/Ashutoshx7/VengeanceUI)
+ * Versión en CSS puro (sin styled-jsx) para funcionar en Vite.
+ * ------------------------------------------------------------------ */
+@keyframes border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.border-beam {
+  --beam-size: 220;
+  --beam-duration: 8;
+  --beam-delay: 0;
+  --beam-anchor: 90;
+  --beam-width: 2;
+  --beam-from: #ffffff;
+  --beam-to: #b55aee;
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: calc(var(--beam-width) * 1px) solid transparent;
+  pointer-events: none;
+  mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+  mask-clip: padding-box, border-box;
+  mask-composite: intersect;
+  -webkit-mask-composite: xor;
+}
+
+.border-beam::after {
+  content: '';
+  position: absolute;
+  aspect-ratio: 1;
+  width: calc(var(--beam-size) * 1px);
+  background: linear-gradient(to left, var(--beam-from), var(--beam-to), transparent);
+  offset-anchor: calc(var(--beam-anchor) * 1%) 50%;
+  offset-path: rect(0 auto auto 0 round calc(var(--beam-size) * 1px));
+  animation: border-beam calc(var(--beam-duration) * 1s) infinite linear;
+  animation-delay: calc(var(--beam-delay) * -1s);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+ * Láminas de procedimientos: los marcadores aparecen en secuencia una sola vez
+ * y el contorno punteado de la zona tratada "camina" unas vueltas al cargar.
+ * ------------------------------------------------------------------ */
+@keyframes plate-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.plate-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plate-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 160ms + 400ms);
+}
+
+@keyframes plate-march {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.plate-march {
+  animation: plate-march 2.6s linear 3;
+}
