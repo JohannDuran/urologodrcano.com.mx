@@ -41,7 +41,7 @@ export function ProceduresIndex() {
           const items = PROCEDURES.filter((p) => p.groupId === g.id)
           return (
             <section key={g.id} aria-labelledby={`g-${g.id}`} className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-              <div className="lg:sticky lg:top-28 lg:self-start">
+              <div className="lg:sticky lg:top-32 lg:self-start">
                 <h2 id={`g-${g.id}`} className="font-display text-2xl font-semibold tracking-tight">
                   {g.title}
                 </h2>

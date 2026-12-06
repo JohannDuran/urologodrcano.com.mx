@@ -78,7 +78,7 @@ export function Header() {
         Ir al contenido
       </a>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:h-24 lg:px-8">
         <Link to={{ pathname: '/', hash: '#inicio' }} className="shrink-0" aria-label="Dr. Vicente E. Cano Pérez — Inicio" onClick={closeAll}>
           <Img
             src={IMAGES.logo.src}
@@ -86,7 +86,7 @@ export function Header() {
             alt="Dr. Vicente E. Cano Pérez, urólogo en Mérida"
             loading="eager"
             fetchPriority="high"
-            className="h-9 w-auto sm:h-11 lg:h-12"
+            className="h-14 w-auto sm:h-16 lg:h-[4.75rem]"
           />
         </Link>
 
@@ -231,7 +231,7 @@ export function Header() {
           <motion.div
             id="menu-movil"
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'calc(100dvh - 4rem)' }}
+            animate={{ opacity: 1, height: 'calc(100dvh - 4.5rem)' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-y-auto border-t border-brand-100 bg-white lg:hidden"

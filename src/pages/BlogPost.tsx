@@ -222,7 +222,7 @@ export function BlogPost() {
 
           {hasToc && post.body && (
             <aside className="hidden lg:block">
-              <div className="sticky top-28 space-y-5">
+              <div className="sticky top-32 space-y-5">
                 <TableOfContents blocks={post.body} />
               </div>
             </aside>

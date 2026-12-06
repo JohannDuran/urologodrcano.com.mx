@@ -65,7 +65,7 @@ function SectionNav({ sections, active }: { sections: Section[]; active: string 
   return (
     <>
       {/* Escritorio: índice lateral fijo */}
-      <nav aria-label="En esta página" className="sticky top-28 hidden self-start lg:block">
+      <nav aria-label="En esta página" className="sticky top-32 hidden self-start lg:block">
         <p className="font-display text-sm font-semibold text-ink">En esta página</p>
         <ul className="mt-3 space-y-0.5 border-l border-brand-100">
           {sections.map((s) => (
@@ -90,7 +90,7 @@ function SectionNav({ sections, active }: { sections: Section[]; active: string 
       {/* Móvil: tira horizontal pegada bajo el encabezado */}
       <nav
         aria-label="En esta página"
-        className="sticky top-16 z-30 -mx-4 border-b border-brand-100 bg-white/90 backdrop-blur-xl sm:-mx-6 lg:hidden"
+        className="sticky top-[4.5rem] z-30 sm:top-20 -mx-4 border-b border-brand-100 bg-white/90 backdrop-blur-xl sm:-mx-6 lg:hidden"
       >
         <ul className="hide-scrollbar flex gap-2 overflow-x-auto px-4 py-2.5 sm:px-6">
           {sections.map((s) => (
@@ -128,7 +128,7 @@ function Bullets({ items }: { items: string[] }) {
 
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-32 border-t border-brand-100 py-10 first:border-t-0 first:pt-2 lg:scroll-mt-28">
+    <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-32 border-t border-brand-100 py-10 first:border-t-0 first:pt-2 lg:scroll-mt-32">
       <h2 id={`${id}-t`} className="font-display text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
         {title}
       </h2>
@@ -363,7 +363,7 @@ function ProcedureContent({ p }: { p: Procedure }) {
         </div>
 
         {/* Atajo de contacto, solo en pantallas anchas */}
-        <aside aria-label="Contacto" className="sticky top-28 mt-4 hidden self-start xl:block">
+        <aside aria-label="Contacto" className="sticky top-32 mt-4 hidden self-start xl:block">
           <div className="rounded-2xl border border-brand-100 bg-white p-5 shadow-soft">
             <p className="font-display text-lg font-semibold leading-snug">¿Dudas sobre este procedimiento?</p>
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">

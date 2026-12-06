@@ -24,10 +24,10 @@ for f in "${FILES[@]}"; do
   fi
 done
 
-# Favicon (versión 270x270 del sitio original)
+# Favicon (versión 192x192 del sitio original)
 curl -fL --retry 3 --silent --show-error \
   -o "$DEST/favicon.jpg" \
-  "$BASE/cropped-urologo-en-merida-2-e1643650134364-270x270.jpg" && echo "OK   favicon.jpg" || echo "FAIL favicon.jpg" >&2
+  "$BASE/cropped-urologo-en-merida-2-e1643650134364-192x192.jpg" && echo "OK   favicon.jpg" || echo "FAIL favicon.jpg" >&2
 
 # Imágenes del blog (public/images/blog)
 UPLOADS="https://urologodrcano.com.mx/wp-content/uploads"
