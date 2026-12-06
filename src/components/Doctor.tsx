@@ -2,19 +2,23 @@ import { GraduationCap, Quote, ShieldCheck } from 'lucide-react'
 import { ABOUT, DOCTOR } from '@/data/site'
 import { BorderBeam } from '@/components/ui/BorderBeam'
 import { Reveal } from '@/components/ui/Reveal'
+import { useLive } from '@/lib/live'
 
 export function Doctor() {
+  const live = useLive<HTMLElement>()
   return (
-    <section id="doctor" aria-labelledby="doctor-titulo" className="relative py-16 sm:py-20 lg:py-28">
+    <section id="doctor" ref={live} data-live aria-labelledby="doctor-titulo" className="relative py-16 sm:py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16 lg:px-8">
         {/* Tarjeta del doctor */}
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-8 text-white shadow-soft sm:p-10">
+          <div data-tilt="5" className="tilt relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-8 text-white shadow-soft sm:p-10">
+            <div aria-hidden className="glare" />
             <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full bg-brand-500/40 blur-3xl" />
             <div aria-hidden className="absolute -bottom-20 -left-10 size-64 rounded-full bg-indigo-500/30 blur-3xl" />
 
             <div className="relative flex flex-col gap-8">
-              <div className="flex size-20 items-center justify-center rounded-3xl bg-white/10 font-display text-3xl font-semibold ring-1 ring-white/25 backdrop-blur">
+              <div className="relative flex size-20 items-center justify-center rounded-3xl bg-white/10 font-display text-3xl font-semibold ring-1 ring-white/25 backdrop-blur">
+                <span aria-hidden className="ring-spin" />
                 VC
               </div>
               <div>

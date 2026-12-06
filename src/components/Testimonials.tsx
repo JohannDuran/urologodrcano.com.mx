@@ -21,7 +21,7 @@ export function Testimonials() {
     <section
       id="testimonios"
       aria-labelledby="testimonios-titulo"
-      className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-surface py-16 sm:py-20 lg:py-28"
+      className="cv-auto relative overflow-hidden bg-gradient-to-b from-brand-50 to-surface py-16 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -42,7 +42,7 @@ export function Testimonials() {
               delay={i * 0.1}
               className="w-[85%] shrink-0 snap-center sm:w-[60%] md:w-auto"
             >
-              <figure className="relative flex h-full flex-col rounded-3xl bg-white p-6 shadow-soft ring-1 ring-brand-100 sm:p-8">
+              <figure data-spot className="spot relative flex h-full flex-col rounded-3xl bg-white p-6 shadow-soft ring-1 ring-brand-100 sm:p-8">
                 <span aria-hidden className="absolute right-6 top-3 font-display text-7xl leading-none text-brand-100">
                   “
                 </span>

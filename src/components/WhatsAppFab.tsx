@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react'
 import { MessageCircle, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FOOTER, whatsappLink } from '@/data/site'
@@ -14,26 +13,23 @@ export function WhatsAppFab() {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
-      <AnimatePresence>
-        {bubble && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="relative max-w-[15rem] rounded-2xl rounded-br-md bg-white py-3 pl-4 pr-9 text-sm text-ink shadow-soft ring-1 ring-brand-100"
+      {bubble && (
+        <div
+          role="status"
+          className="reveal is-in relative max-w-[15rem] rounded-2xl rounded-br-md bg-white py-3 pl-4 pr-9 text-sm text-ink shadow-soft ring-1 ring-brand-100"
+          style={{ '--y': '10px' } as React.CSSProperties}
+        >
+          {FOOTER.fab}
+          <button
+            type="button"
+            aria-label="Cerrar mensaje"
+            onClick={() => setBubble(false)}
+            className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50"
           >
-            {FOOTER.fab}
-            <button
-              type="button"
-              aria-label="Cerrar mensaje"
-              onClick={() => setBubble(false)}
-              className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full text-ink-soft hover:bg-brand-50"
-            >
-              <X className="size-3.5" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
 
       <a
         href={whatsappLink('Hola Dr. Cano, necesito información.')}

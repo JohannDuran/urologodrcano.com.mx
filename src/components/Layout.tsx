@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { WhatsAppFab } from '@/components/WhatsAppFab'
+import { initPointerFx } from '@/lib/pointer-fx'
 
 /** Al cambiar de ruta: sube al inicio, o baja al ancla (#id) si la URL la trae. */
 function ScrollManager() {
@@ -24,6 +25,8 @@ function ScrollManager() {
 }
 
 export function Layout() {
+  useEffect(() => initPointerFx(), [])
+
   return (
     <>
       <ScrollManager />

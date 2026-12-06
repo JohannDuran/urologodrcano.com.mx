@@ -178,3 +178,357 @@
 .plate-march {
   animation: plate-march 2.6s linear 3;
 }
+
+/* ==================================================================
+ * Capa de vida: todo anima solo transform / opacity (GPU) y se pausa
+ * fuera de pantalla ([data-live-on] lo pone IntersectionObserver).
+ * ================================================================== */
+
+/* Aparición al hacer scroll (la dispara <Reveal />) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--y, 24px), 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aurora: manchas de color que se desplazan despacio (sin filter: blur) */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora i {
+  position: absolute;
+  border-radius: 9999px;
+  animation: drift 20s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+[data-live-on] .aurora i,
+[data-live-on].aurora i {
+  animation-play-state: running;
+}
+.aurora i:nth-child(2) {
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+.aurora i:nth-child(3) {
+  animation-duration: 32s;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(7vw, -5vh, 0) scale(1.18);
+  }
+}
+
+/* Puntos finos con máscara: da profundidad al fondo del hero */
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(152 34 230 / 0.2) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(55% 60% at 72% 38%, #000, transparent 80%);
+  mask-image: radial-gradient(55% 60% at 72% 38%, #000, transparent 80%);
+}
+
+/* Luz que sigue al cursor (la idea del endoscopio: una luz que ilumina lo que miras) */
+.hero-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38rem;
+  height: 38rem;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(181 90 238 / 0.32), rgb(181 90 238 / 0.1) 55%, transparent);
+  transform: translate3d(calc(var(--mx, 70vw) - 19rem), calc(var(--my, 28vh) - 19rem), 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: none) {
+  .hero-light {
+    animation: drift 14s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  [data-live-on] .hero-light {
+    animation-play-state: running;
+  }
+}
+
+/* Titular: cada palabra sube desde una máscara */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.12em 0.04em 0.1em;
+  margin: -0.12em -0.04em -0.1em;
+}
+.word > span {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0);
+  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+@keyframes word-up {
+  to {
+    transform: none;
+  }
+}
+
+/* Degradado que fluye dentro del texto */
+.text-flow {
+  background-image: linear-gradient(100deg, #7f18c4, #9822e6 28%, #6366f1 52%, #b55aee 78%, #7f18c4);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-flow 8s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .text-flow {
+  animation-play-state: running;
+}
+/* Palabra del titular con degradado: sube y además el degradado fluye */
+.word > .text-flow {
+  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards, text-flow 8s linear infinite;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms), 0s;
+  animation-play-state: running, paused;
+}
+[data-live-on] .word > .text-flow {
+  animation-play-state: running, running;
+}
+@keyframes text-flow {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* Marquesina de procedimientos */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 55s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .marquee-track {
+  animation-play-state: running;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Profundidad por capas (parallax con el cursor) */
+.depth {
+  transform: translate3d(calc(var(--px, 0) * var(--depth, 0) * 1px), calc(var(--py, 0) * var(--depth, 0) * 1px), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inclinación 3D + brillo */
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt[data-active] {
+  transition: transform 0.12s linear;
+}
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(520px circle at var(--gx, 30%) var(--gy, 20%), rgb(255 255 255 / 0.3), transparent 55%);
+}
+.tilt[data-active] .glare {
+  opacity: 1;
+}
+
+/* Imán + destello en los botones principales */
+.magnet {
+  transform: translate3d(var(--tx, 0), var(--ty, 0), 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translate3d(-130%, 0, 0);
+}
+.shine:hover::after {
+  transform: translate3d(130%, 0, 0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tarjeta con luz de cursor y borde que se enciende */
+.spot {
+  position: relative;
+}
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.spot::before {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(152 34 230 / 0.11), transparent 62%);
+}
+.spot::after {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #b55aee, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spot:hover::before,
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* Anillo giratorio (monograma del doctor) */
+.ring-spin {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 55%, #e2b9f9 80%, #fff 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 2px;
+  animation: spin 6s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .ring-spin {
+  animation-play-state: running;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Onda de fondo (urgencias): se desplaza sin parar mientras se ve */
+.flow-wave {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 200%;
+  height: 7rem;
+  pointer-events: none;
+  animation: flow 16s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .flow-wave {
+  animation-play-state: running;
+}
+@keyframes flow {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Latido del punto "disponible" */
+@keyframes beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: beacon 1.8s ease-out infinite;
+}
+
+/* Barra de progreso de lectura en el header (sin JS, solo si el navegador lo soporta) */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Secciones largas bajo el pliegue: el navegador no las pinta hasta que se acercan */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .marquee-track,
+  .flow-wave,
+  .aurora i,
+  .ring-spin,
+  .text-flow {
+    animation: none !important;
+  }
+  .word > span {
+    transform: none !important;
+  }
+}
+
+/* Cambio de ilustración en el explorador de procedimientos */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.swap-in {
+  animation: swap-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
