@@ -26,7 +26,7 @@ export function CountUp({ to, decimals = 0, prefix = '', suffix = '', duration =
         io.disconnect()
         const t0 = performance.now()
         const tick = (now: number) => {
-          const p = Math.min((now - t0) / (duration * 1000), 1)
+          const p = Math.max(0, Math.min((now - t0) / (duration * 1000), 1))
           setValue(to * (1 - Math.pow(1 - p, 4)))
           if (p < 1) raf = requestAnimationFrame(tick)
         }
