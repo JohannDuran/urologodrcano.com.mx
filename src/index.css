@@ -1,10 +1,10 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/rubik';
-@import '@fontsource-variable/open-sans';
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource-variable/hanken-grotesk';
 
 @theme {
-  --font-sans: 'Open Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* Marca: morado del sitio original (#9822E6) con escala completa */
   --color-brand-50: #f8eefe;
@@ -177,4 +177,1225 @@
 
 .plate-march {
   animation: plate-march 2.6s linear 3;
+}
+
+/* ==================================================================
+ * Capa de vida: todo anima solo transform / opacity (GPU) y se pausa
+ * fuera de pantalla ([data-live-on] lo pone IntersectionObserver).
+ * ================================================================== */
+
+/* Aparición al hacer scroll (la dispara <Reveal />) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--y, 24px), 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aurora: manchas de color que se desplazan despacio (sin filter: blur) */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora i {
+  position: absolute;
+  border-radius: 9999px;
+  animation: drift 20s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+[data-live-on] .aurora i,
+[data-live-on].aurora i {
+  animation-play-state: running;
+}
+.aurora i:nth-child(2) {
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+.aurora i:nth-child(3) {
+  animation-duration: 32s;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(7vw, -5vh, 0) scale(1.18);
+  }
+}
+
+/* Puntos finos con máscara: da profundidad al fondo del hero */
+.hero-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(152 34 230 / 0.2) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(55% 60% at 72% 38%, #000, transparent 80%);
+  mask-image: radial-gradient(55% 60% at 72% 38%, #000, transparent 80%);
+}
+
+/* Luz que sigue al cursor (la idea del endoscopio: una luz que ilumina lo que miras) */
+.hero-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38rem;
+  height: 38rem;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(181 90 238 / 0.32), rgb(181 90 238 / 0.1) 55%, transparent);
+  transform: translate3d(calc(var(--mx, 70vw) - 19rem), calc(var(--my, 28vh) - 19rem), 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: none) {
+  .hero-light {
+    animation: drift 14s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  [data-live-on] .hero-light {
+    animation-play-state: running;
+  }
+}
+
+/* Titular: cada palabra sube desde una máscara */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.12em 0.04em 0.1em;
+  margin: -0.12em -0.04em -0.1em;
+}
+.word > span {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0);
+  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+}
+@keyframes word-up {
+  to {
+    transform: none;
+  }
+}
+
+/* Degradado que fluye dentro del texto */
+.text-flow {
+  background-image: linear-gradient(100deg, #7f18c4, #9822e6 28%, #6366f1 52%, #b55aee 78%, #7f18c4);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-flow 8s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .text-flow {
+  animation-play-state: running;
+}
+/* Palabra del titular con degradado: sube y además el degradado fluye */
+.word > .text-flow {
+  animation: word-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards, text-flow 8s linear infinite;
+  animation-delay: calc(var(--i, 0) * 80ms + 120ms), 0s;
+  animation-play-state: running, paused;
+}
+[data-live-on] .word > .text-flow {
+  animation-play-state: running, running;
+}
+@keyframes text-flow {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* Marquesina de procedimientos */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 55s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .marquee-track {
+  animation-play-state: running;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Profundidad por capas (parallax con el cursor) */
+.depth {
+  transform: translate3d(calc(var(--px, 0) * var(--depth, 0) * 1px), calc(var(--py, 0) * var(--depth, 0) * 1px), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inclinación 3D + brillo */
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt[data-active] {
+  transition: transform 0.12s linear;
+}
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(520px circle at var(--gx, 30%) var(--gy, 20%), rgb(255 255 255 / 0.3), transparent 55%);
+}
+.tilt[data-active] .glare {
+  opacity: 1;
+}
+
+/* Imán + destello en los botones principales */
+.magnet {
+  transform: translate3d(var(--tx, 0), var(--ty, 0), 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translate3d(-130%, 0, 0);
+}
+.shine:hover::after {
+  transform: translate3d(130%, 0, 0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tarjeta con luz de cursor y borde que se enciende */
+.spot {
+  position: relative;
+}
+.spot::before,
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.spot::before {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(152 34 230 / 0.11), transparent 62%);
+}
+.spot::after {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #b55aee, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spot:hover::before,
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* Anillo giratorio (monograma del doctor) */
+.ring-spin {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 55%, #e2b9f9 80%, #fff 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 2px;
+  animation: spin 6s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .ring-spin {
+  animation-play-state: running;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Onda de fondo (urgencias): se desplaza sin parar mientras se ve */
+.flow-wave {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 200%;
+  height: 7rem;
+  pointer-events: none;
+  animation: flow 16s linear infinite;
+  animation-play-state: paused;
+}
+[data-live-on] .flow-wave {
+  animation-play-state: running;
+}
+@keyframes flow {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Latido del punto "disponible" */
+@keyframes beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: beacon 1.8s ease-out infinite;
+}
+
+/* Barra de progreso de lectura en el header (sin JS, solo si el navegador lo soporta) */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* Secciones largas bajo el pliegue: el navegador no las pinta hasta que se acercan */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .marquee-track,
+  .flow-wave,
+  .aurora i,
+  .ring-spin,
+  .text-flow {
+    animation: none !important;
+  }
+  .word > span {
+    transform: none !important;
+  }
+}
+
+/* Cambio de ilustración en el explorador de procedimientos */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.swap-in {
+  animation: swap-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer components {
+/* =====================================================================
+ * PELÍCULA 3D (scrollytelling) — mobile first
+ * Base = versión estática (sin 3D). [data-live] activa el escenario fijo,
+ * los capítulos pegajosos y las ventanas de scroll.
+ * ===================================================================== */
+
+.film {
+  --film-bg: #05030a;
+  --film-mute: rgb(255 255 255 / 0.82);
+  --film-line: rgb(255 255 255 / 0.14);
+  --film-band: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  --film-panel: linear-gradient(180deg, rgb(20 11 40 / 0.97), rgb(8 5 16 / 0.99));
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgb(152 34 230 / 0.28), transparent 70%),
+    var(--film-bg);
+}
+
+.film-skip {
+  position: fixed;
+  z-index: 70;
+  left: 1rem;
+  top: -6rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.film-skip:focus-visible {
+  top: 5rem;
+}
+
+/* ---------- Escenario fijo (solo modo vivo) ---------- */
+.film-stage {
+  display: none;
+}
+.film[data-live] .film-stage {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.film-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.film[data-ready] .film-canvas {
+  opacity: 1;
+}
+.film-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(46% 26% at 50% 24%, rgb(152 34 230 / 0.42), transparent 72%),
+    radial-gradient(60% 30% at 50% 100%, rgb(79 16 128 / 0.45), transparent 75%);
+}
+.film-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 38%, transparent 52%, rgb(5 3 10 / 0.72));
+}
+.film-iris {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent calc(var(--hole, 92) * 1%),
+    #05030a calc(var(--hole, 92) * 1% + 14%)
+  );
+}
+
+/* ---------- Capítulos ---------- */
+.film-chapters {
+  position: relative;
+  z-index: 1;
+}
+.film[data-live] .film-chapters {
+  margin-top: -100lvh;
+}
+.ch {
+  position: relative;
+}
+.film[data-live] .ch-hero {
+  height: 170svh;
+}
+.film[data-live] .ch-enfoque {
+  height: 340svh;
+}
+.film[data-live] .ch-cirugia {
+  height: 700svh;
+}
+.film[data-live] .ch-padecimientos {
+  height: 520svh;
+}
+.film[data-live] .ch-selector {
+  height: 190svh;
+}
+.film[data-live] .ch-sticky {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Inicio ---------- */
+.ch-hero .ch-sticky {
+  display: flex;
+  align-items: flex-end;
+  min-height: 90svh;
+}
+.hero-copy {
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 8rem 1.25rem 3rem;
+}
+.hero-eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-brand-200);
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 78%;
+  font-size: clamp(2.2rem, 9.6vw, 3.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.012em;
+  color: #fff;
+}
+.hero-lead {
+  margin-top: 1rem;
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--film-mute);
+}
+.hero-cta {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.35);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+}
+.hero-link:hover {
+  border-color: #fff;
+}
+.hero-rating {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--film-mute);
+}
+.hero-rating strong {
+  color: #fff;
+}
+.hero-cue {
+  display: none;
+}
+
+.film[data-live] .hero-copy {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-width: none;
+  padding: 7rem 1.25rem 1.25rem;
+  background: linear-gradient(to top, rgb(5 3 10 / 0.96) 0%, rgb(5 3 10 / 0.84) 56%, transparent);
+  will-change: opacity, transform;
+}
+@media (max-height: 44rem) {
+  .film[data-live] .hero-lead {
+    display: none;
+  }
+  .film[data-live] .hero-copy {
+    padding-top: 4rem;
+  }
+}
+
+/* ---------- Pantalla dividida ---------- */
+.ch-enfoque .ch-sticky {
+  padding-block: 3.5rem;
+}
+.split {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.split-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem 1rem;
+}
+.split-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-stretch: 82%;
+  color: #fff;
+}
+.split-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--film-mute);
+}
+.split-n {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.split-col {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc((var(--card, 1) - 1) * -1em));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.split-col i,
+.hud-col i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+  line-height: 1;
+}
+.split-view {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.split-view::-webkit-scrollbar {
+  display: none;
+}
+.split-track {
+  display: flex;
+  gap: 0.9rem;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 1.25rem 0.25rem;
+}
+.card {
+  flex: 0 0 min(78vw, 20rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.15rem 1.15rem 1.3rem;
+  border: 1px solid var(--film-line);
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.045);
+  scroll-snap-align: center;
+  transition:
+    background-color 0.45s,
+    border-color 0.45s,
+    opacity 0.45s,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.85rem;
+  background: rgb(152 34 230 / 0.28);
+  color: var(--color-brand-200);
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-stretch: 84%;
+  line-height: 1.05;
+  color: #fff;
+}
+.card-text {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--film-mute);
+}
+
+.film[data-live] .split {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  height: 46dvh;
+  min-height: 21.5rem;
+  max-height: 30rem;
+  padding: 1.25rem 0 var(--film-band);
+  border-top: 1px solid var(--film-line);
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--film-panel);
+  box-shadow: 0 -30px 60px -20px rgb(0 0 0 / 0.65);
+}
+.film[data-live] .split-view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.film[data-live] .split-track {
+  min-width: 0;
+  will-change: transform;
+}
+.film[data-live] .card {
+  opacity: 0.5;
+}
+.film[data-live] .card[data-on] {
+  opacity: 1;
+  transform: translateY(-3px);
+  border-color: rgb(206 140 244 / 0.55);
+  background: rgb(152 34 230 / 0.17);
+}
+
+/* ---------- Subtítulos de capítulo (cirugía, padecimientos) ---------- */
+.ch-cirugia .ch-sticky,
+.ch-padecimientos .ch-sticky {
+  display: grid;
+  gap: 2rem;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-block: 3.5rem;
+}
+.cap {
+  max-width: 34rem;
+  padding-inline: 1.25rem;
+}
+.cap-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.cap-title-sm {
+  font-size: clamp(1.45rem, 6vw, 1.9rem);
+}
+.cap-text {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--film-mute);
+}
+.cap-hint {
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-brand-200);
+}
+.cap-link {
+  margin-top: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.4);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+}
+.cap-link:hover {
+  border-color: #fff;
+}
+
+.film[data-live] .ch-cirugia .ch-sticky,
+.film[data-live] .ch-padecimientos .ch-sticky {
+  display: block;
+  max-width: none;
+  padding-block: 0;
+}
+.film[data-live] .cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-width: none;
+  padding: 5.5rem 1.25rem var(--film-band);
+  background: linear-gradient(to top, rgb(5 3 10 / 0.95) 0%, rgb(5 3 10 / 0.88) 58%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+@media (max-height: 44rem) {
+  .film[data-live] .cap-text {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+/* ---------- Selector ---------- */
+.ch-selector .ch-sticky {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 3.5rem 1.25rem;
+}
+.sel-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--film-line);
+  border-radius: 1.5rem;
+  background: var(--film-panel);
+}
+.sel-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-stretch: 82%;
+  color: #fff;
+}
+.sel-hint {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--film-mute);
+}
+.sel-groups {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.sel-group-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-brand-200);
+}
+.sel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sel-chip {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--film-line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #fff;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.sel-chip:hover,
+.sel-chip[data-on] {
+  border-color: var(--color-brand-300);
+  background: var(--color-brand-500);
+  box-shadow: 0 0 26px -4px rgb(181 90 238 / 0.95);
+}
+.sel-chip:active {
+  transform: scale(0.97);
+}
+.sel-info {
+  margin-top: 1rem;
+  min-height: 7.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.05);
+}
+.sel-info-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+}
+.sel-info-text {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--film-mute);
+}
+.sel-info-empty {
+  margin-top: 0;
+}
+.sel-link {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-brand-200);
+}
+.sel-link:hover {
+  color: #fff;
+}
+
+/* Celular en modo vivo: panel abajo y chips en dos filas con scroll lateral */
+@media (max-width: 63.99rem) {
+  .film[data-live] .ch-selector .ch-sticky {
+    max-width: none;
+    padding: 0;
+  }
+  .film[data-live] .sel {
+    position: absolute;
+    inset: auto 0 0 0;
+  }
+  .film[data-live] .sel-panel {
+    padding: 1.25rem 0 var(--film-band);
+    border-width: 1px 0 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    box-shadow: 0 -30px 60px -20px rgb(0 0 0 / 0.65);
+  }
+  .film[data-live] .sel-title,
+  .film[data-live] .sel-hint,
+  .film[data-live] .sel-info {
+    margin-inline: 1.25rem;
+  }
+  .film[data-live] .sel-groups {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    justify-content: start;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem 1.25rem;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .film[data-live] .sel-groups::-webkit-scrollbar {
+    display: none;
+  }
+  .film[data-live] .sel-group,
+  .film[data-live] .sel-chips {
+    display: contents;
+  }
+  .film[data-live] .sel-group-title {
+    display: none;
+  }
+  .film[data-live] .sel-chip {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 63.99rem) and (max-height: 46rem) {
+  .film[data-live] .sel-hint {
+    display: none;
+  }
+}
+
+/* ---------- HUD y riel ---------- */
+.film-hud {
+  position: fixed;
+  z-index: 35;
+  left: max(1rem, env(safe-area-inset-left, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+  pointer-events: none;
+}
+.film-hud.is-on {
+  opacity: 1;
+  transform: none;
+}
+.hud-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--film-line);
+  border-radius: 999px;
+  background: rgb(10 6 20 / 0.78);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+}
+.hud-n {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.hud-col {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--i, 0) * -1em));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hud-of {
+  color: var(--film-mute);
+}
+.hud-label {
+  display: none;
+  font-weight: 500;
+  color: var(--film-mute);
+}
+.film-rail {
+  display: none;
+}
+
+/* Versión estática: tarjetas en columnas cuando hay espacio */
+@media (min-width: 48rem) {
+  .film:not([data-live]) .ch-cirugia .ch-sticky {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .film:not([data-live]) .ch-padecimientos .ch-sticky {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .film:not([data-live]) .cap {
+    max-width: none;
+  }
+  .film:not([data-live]) .cap-lead {
+    grid-column: 1 / -1;
+    max-width: 46rem;
+  }
+}
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 40rem) {
+  .hud-label {
+    display: inline;
+  }
+}
+@media (min-width: 64rem) {
+  .film-glow {
+    background:
+      radial-gradient(34% 46% at 70% 46%, rgb(152 34 230 / 0.4), transparent 72%),
+      radial-gradient(50% 30% at 50% 100%, rgb(79 16 128 / 0.4), transparent 75%);
+  }
+  .film-vignette {
+    background:
+      linear-gradient(90deg, rgb(5 3 10 / 0.6), transparent 52%),
+      radial-gradient(120% 90% at 55% 45%, transparent 52%, rgb(5 3 10 / 0.7));
+  }
+  .film[data-live] .ch-hero {
+    height: 200svh;
+  }
+  .film[data-live] .ch-enfoque {
+    height: 420svh;
+  }
+  .film[data-live] .ch-cirugia {
+    height: 900svh;
+  }
+  .film[data-live] .ch-padecimientos {
+    height: 650svh;
+  }
+  .film[data-live] .ch-selector {
+    height: 210svh;
+  }
+
+  .hero-copy {
+    padding-inline: 2rem;
+  }
+  .hero-title {
+    font-size: clamp(3.2rem, 5.2vw, 5.6rem);
+  }
+  .hero-lead {
+    font-size: 1.125rem;
+  }
+  .film[data-live] .hero-copy {
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(44rem, 54vw);
+    padding: 6rem 0 4rem max(2rem, 6vw);
+    background: none;
+  }
+  .film[data-live] .hero-cue {
+    position: absolute;
+    inset: auto 0 1.5rem 0;
+    margin-inline: auto;
+    width: max-content;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--film-mute);
+  }
+  .film[data-live] .hero-cue svg {
+    animation: cue-bob 1.8s ease-in-out infinite;
+  }
+
+  .split-head {
+    padding-inline: 2rem;
+  }
+  .split-track {
+    gap: 1.1rem;
+    padding-inline: 2rem;
+  }
+  .card {
+    flex-basis: clamp(18rem, 28vw, 27rem);
+    padding: 1.4rem 1.4rem 1.6rem;
+  }
+  .card-title {
+    font-size: 1.55rem;
+  }
+  .card-text {
+    font-size: 1rem;
+  }
+  .film[data-live] .split {
+    height: 46dvh;
+    max-height: 27rem;
+    padding-bottom: 5.25rem;
+  }
+
+  .cap {
+    padding-inline: 2rem;
+  }
+  .cap-text {
+    font-size: 1rem;
+  }
+  .film[data-live] .cap {
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(46rem, 52vw);
+    padding: 6rem 3rem 3rem max(2rem, 6vw);
+    background: linear-gradient(90deg, rgb(5 3 10 / 0.68), rgb(5 3 10 / 0.4) 60%, transparent);
+    text-shadow: 0 2px 24px rgb(5 3 10 / 0.85);
+  }
+  .film[data-live] .cap > * {
+    max-width: 31rem;
+  }
+  .film[data-live] .cap-title {
+    font-size: clamp(2.2rem, 3.4vw, 3.6rem);
+  }
+  .film[data-live] .cap-title-sm {
+    font-size: clamp(1.9rem, 2.8vw, 2.9rem);
+  }
+
+  .film[data-live] .ch-selector .ch-sticky {
+    max-width: none;
+    padding: 0;
+  }
+  .film[data-live] .sel {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    align-items: center;
+    width: min(32rem, 42vw);
+    padding: 5.5rem 0 2rem max(2rem, 6vw);
+  }
+  .film[data-live] .sel-panel {
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 1.25rem 1.25rem 1.1rem;
+    background: rgb(8 5 16 / 0.82);
+  }
+  .film[data-live] .sel-groups {
+    margin-top: 0.8rem;
+    gap: 0.65rem;
+  }
+  .film[data-live] .sel-group-title {
+    margin-bottom: 0.3rem;
+    font-size: 0.75rem;
+  }
+  .film[data-live] .sel-chips {
+    gap: 0.4rem;
+  }
+  .film[data-live] .sel-chip {
+    min-height: 2.2rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8125rem;
+  }
+  .film[data-live] .sel-info {
+    margin-top: 0.8rem;
+    min-height: 7.25rem;
+  }
+
+  .film-rail {
+    display: block;
+    position: fixed;
+    z-index: 35;
+    right: 1.5rem;
+    top: 50%;
+    width: 2px;
+    height: 28vh;
+    margin-top: -14vh;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.16);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .film-rail.is-on {
+    opacity: 1;
+  }
+  .film-rail i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--color-brand-300), var(--color-brand-500));
+    transform: scaleY(var(--fp, 0));
+    transform-origin: top;
+  }
+}
+
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* ---------- Scroll suave (Lenis) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis,
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-stopped {
+  overflow: hidden;
+}
+html.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* El botón de WhatsApp convive con la película: sin burbuja mientras se ve */
+html[data-film='on'] .wa-bubble {
+  display: none;
+}
+
 }

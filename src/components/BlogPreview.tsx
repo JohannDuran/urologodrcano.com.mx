@@ -1,14 +1,14 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { POSTS } from '@/data/blog'
-import { BlogCard } from '@/components/blog/BlogCard'
+import { BlogCardLite } from '@/components/blog/BlogCardLite'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
 /** Últimas entradas del blog en la portada. */
 export function BlogPreview() {
   return (
-    <section id="blog" aria-labelledby="blog-titulo" className="bg-white py-16 sm:py-20 lg:py-28">
+    <section id="blog" aria-labelledby="blog-titulo" className="cv-auto bg-white py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -21,7 +21,7 @@ export function BlogPreview() {
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {POSTS.slice(0, 3).map((post) => (
-            <BlogCard key={post.slug} post={post} />
+            <BlogCardLite key={post.slug} post={post} />
           ))}
         </div>
 

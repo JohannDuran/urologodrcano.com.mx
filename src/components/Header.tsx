@@ -1,10 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ChevronDown, Menu, Phone, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
+import { stopScroll } from '@/lib/scroll'
 import { CONTACT, IMAGES } from '@/data/site'
-import { MENU, procedurePath } from '@/data/procedures'
+import { MENU, procedurePath } from '@/data/procedures-meta'
 import { Img } from '@/components/ui/Img'
 import { WhatsAppButton } from '@/components/ui/Button'
 
@@ -30,8 +30,10 @@ export function Header() {
   // Bloquea el scroll del fondo con el menú móvil abierto
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    stopScroll(mobileOpen)
     return () => {
       document.body.style.overflow = ''
+      stopScroll(false)
     }
   }, [mobileOpen])
 
@@ -63,14 +65,7 @@ export function Header() {
     'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-display text-[15px] font-medium text-ink-soft transition hover:bg-brand-50 hover:text-brand-700'
 
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-        scrolled || mobileOpen
-          ? 'border-b border-brand-100/70 bg-white/85 shadow-[0_8px_30px_-18px_rgb(58_12_94/0.35)] backdrop-blur-xl'
-          : 'bg-transparent',
-      )}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-3">
       <a
         href="#contenido"
         className="sr-only z-[60] rounded-lg bg-brand-700 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-3"
@@ -78,15 +73,28 @@ export function Header() {
         Ir al contenido
       </a>
 
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:h-24 lg:px-8">
-        <Link to={{ pathname: '/', hash: '#inicio' }} className="shrink-0" aria-label="Dr. Vicente E. Cano Pérez — Inicio" onClick={closeAll}>
+      <div
+        className={cn(
+          'relative mx-auto max-w-7xl rounded-[1.75rem] bg-white ring-1 ring-brand-100/80 transition-shadow duration-300 sm:rounded-[2rem]',
+          scrolled || mobileOpen
+            ? 'shadow-[0_16px_44px_-18px_rgb(58_12_94/0.5)]'
+            : 'shadow-[0_10px_32px_-16px_rgb(5_3_10/0.55)]',
+        )}
+      >
+      <div className="flex h-[4.25rem] items-center justify-between gap-4 pl-4 pr-3 sm:h-[4.75rem] sm:pl-6 sm:pr-4 lg:h-[5.25rem] lg:pl-8 lg:pr-5">
+        <Link
+          to={{ pathname: '/', hash: '#inicio' }}
+          className="shrink-0"
+          aria-label="Dr. Vicente E. Cano Pérez — Inicio"
+          onClick={closeAll}
+        >
           <Img
             src={IMAGES.logo.src}
             fallback={IMAGES.logo.fallback}
             alt="Dr. Vicente E. Cano Pérez, urólogo en Mérida"
             loading="eager"
             fetchPriority="high"
-            className="h-14 w-auto sm:h-16 lg:h-[4.75rem]"
+            className="h-12 w-auto sm:h-14 lg:h-16"
           />
         </Link>
 
@@ -106,50 +114,51 @@ export function Header() {
               onClick={() => setOpen(open === 'procedures' ? null : 'procedures')}
             >
               Procedimientos
-              <ChevronDown className={cn('size-4 transition-transform', open === 'procedures' && 'rotate-180')} aria-hidden />
+              <ChevronDown
+                className={cn('size-4 transition-transform', open === 'procedures' && 'rotate-180')}
+                aria-hidden
+              />
             </button>
-            <AnimatePresence>
-              {open === 'procedures' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 8 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute left-1/2 top-full w-[44rem] -translate-x-1/2 pt-3"
-                >
-                  <div className="grid grid-cols-3 gap-x-8 gap-y-6 rounded-3xl border border-brand-100 bg-white p-7 shadow-soft">
-                    {MENU.procedures.map((group) => (
-                      <div key={group.title}>
-                        <p className="mb-2 font-display text-sm font-semibold text-brand-700">{group.title}</p>
-                        <ul className="space-y-1">
-                          {group.items.map((item) => (
-                            <li key={item.slug}>
-                              <Link
-                                to={procedurePath(item.slug)}
-                                onClick={closeAll}
-                                className="-mx-2 block rounded-lg px-2 py-1.5 text-sm text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
-                              >
-                                {item.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                    <div className="col-span-3 border-t border-brand-100 pt-4">
-                      <Link
-                        to="/procedimientos"
-                        onClick={closeAll}
-                        className="group inline-flex items-center gap-1.5 font-display text-sm font-medium text-brand-700 hover:text-brand-800"
-                      >
-                        Ver todos los procedimientos
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
+            <div
+              inert={open !== 'procedures'}
+              className={cn(
+                'absolute left-1/2 top-full w-[44rem] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] duration-200',
+                open === 'procedures' ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0',
               )}
-            </AnimatePresence>
+            >
+              <>
+                <div className="grid grid-cols-3 gap-x-8 gap-y-6 rounded-3xl border border-brand-100 bg-white p-7 shadow-soft">
+                  {MENU.procedures.map((group) => (
+                    <div key={group.title}>
+                      <p className="mb-2 font-display text-sm font-semibold text-brand-700">{group.title}</p>
+                      <ul className="space-y-1">
+                        {group.items.map((item) => (
+                          <li key={item.slug}>
+                            <Link
+                              to={procedurePath(item.slug)}
+                              onClick={closeAll}
+                              className="-mx-2 block rounded-lg px-2 py-1.5 text-sm text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
+                            >
+                              {item.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  <div className="col-span-3 border-t border-brand-100 pt-4">
+                    <Link
+                      to="/procedimientos"
+                      onClick={closeAll}
+                      className="group inline-flex items-center gap-1.5 font-display text-sm font-medium text-brand-700 hover:text-brand-800"
+                    >
+                      Ver todos los procedimientos
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </>
+            </div>
           </div>
 
           {/* Otras cirugías */}
@@ -166,33 +175,34 @@ export function Header() {
               onClick={() => setOpen(open === 'others' ? null : 'others')}
             >
               Otras cirugías
-              <ChevronDown className={cn('size-4 transition-transform', open === 'others' && 'rotate-180')} aria-hidden />
+              <ChevronDown
+                className={cn('size-4 transition-transform', open === 'others' && 'rotate-180')}
+                aria-hidden
+              />
             </button>
-            <AnimatePresence>
-              {open === 'others' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 8 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute left-0 top-full w-56 pt-3"
-                >
-                  <ul className="rounded-2xl border border-brand-100 bg-white p-2 shadow-soft">
-                    {MENU.others.map((item) => (
-                      <li key={item.slug}>
-                        <Link
-                          to={procedurePath(item.slug)}
-                          onClick={closeAll}
-                          className="block rounded-xl px-3 py-2 text-sm text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
+            <div
+              inert={open !== 'others'}
+              className={cn(
+                'absolute left-0 top-full w-56 pt-3 transition-[opacity,translate,visibility] duration-200',
+                open === 'others' ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0',
               )}
-            </AnimatePresence>
+            >
+              <>
+                <ul className="rounded-2xl border border-brand-100 bg-white p-2 shadow-soft">
+                  {MENU.others.map((item) => (
+                    <li key={item.slug}>
+                      <Link
+                        to={procedurePath(item.slug)}
+                        onClick={closeAll}
+                        className="block rounded-xl px-3 py-2 text-sm text-ink-soft transition hover:bg-brand-50 hover:text-brand-700"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            </div>
           </div>
 
           <Link to={{ pathname: '/', hash: '#padecimientos' }} className={triggerClass}>
@@ -225,71 +235,60 @@ export function Header() {
         </div>
       </div>
 
+      <span
+        aria-hidden
+        className="scroll-progress absolute inset-x-8 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-brand-400 via-brand-500 to-indigo-500"
+      />
+
       {/* Menú móvil */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            id="menu-movil"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'calc(100dvh - 4.5rem)' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-y-auto border-t border-brand-100 bg-white lg:hidden"
-          >
-            <div className="mx-auto flex min-h-full max-w-xl flex-col gap-1 px-4 pb-10 pt-4">
-              {(
-                [
-                  ['procedures', 'Procedimientos'],
-                  ['others', 'Otras cirugías'],
-                ] as const
-              ).map(([key, label]) => (
-                <div key={key} className="border-b border-brand-100/70">
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-between py-4 font-display text-lg font-medium"
-                    aria-expanded={mobileGroup === key}
-                    onClick={() => setMobileGroup(mobileGroup === key ? null : key)}
-                  >
-                    {label}
-                    <ChevronDown
-                      className={cn('size-5 text-brand-500 transition-transform', mobileGroup === key && 'rotate-180')}
-                      aria-hidden
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {mobileGroup === key && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="space-y-5 pb-5 pl-1">
-                          {key === 'procedures' ? (
-                            MENU.procedures.map((group) => (
-                              <div key={group.title}>
-                                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-brand-600">
-                                  {group.title}
-                                </p>
-                                <ul className="space-y-0.5">
-                                  {group.items.map((item) => (
-                                    <li key={item.slug}>
-                                      <Link
-                                        to={procedurePath(item.slug)}
-                                        onClick={closeAll}
-                                        className="block rounded-lg py-2 text-[15px] text-ink-soft active:bg-brand-50"
-                                      >
-                                        {item.label}
-                                      </Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            ))
-                          ) : (
+      <div
+        id="menu-movil"
+        inert={!mobileOpen}
+        className={cn(
+          'overflow-hidden rounded-b-[1.75rem] transition-[height,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
+          mobileOpen
+            ? 'visible h-[calc(100dvh-6.75rem)] border-t border-brand-100 opacity-100'
+            : 'invisible h-0 opacity-0',
+        )}
+      >
+        <div data-lenis-prevent className="h-full overflow-y-auto overscroll-contain">
+          <div className="mx-auto flex min-h-full max-w-xl flex-col gap-1 px-4 pb-10 pt-4">
+            {(
+              [
+                ['procedures', 'Procedimientos'],
+                ['others', 'Otras cirugías'],
+              ] as const
+            ).map(([key, label]) => (
+              <div key={key} className="border-b border-brand-100/70">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between py-4 font-display text-lg font-medium"
+                  aria-expanded={mobileGroup === key}
+                  onClick={() => setMobileGroup(mobileGroup === key ? null : key)}
+                >
+                  {label}
+                  <ChevronDown
+                    className={cn('size-5 text-brand-500 transition-transform', mobileGroup === key && 'rotate-180')}
+                    aria-hidden
+                  />
+                </button>
+                <div
+                  inert={mobileGroup !== key}
+                  className={cn(
+                    'grid transition-[grid-template-rows,opacity] duration-200',
+                    mobileGroup === key ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                  )}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <div className="space-y-5 pb-5 pl-1">
+                      {key === 'procedures' ? (
+                        MENU.procedures.map((group) => (
+                          <div key={group.title}>
+                            <p className="mb-1.5 text-sm font-semibold text-brand-600">
+                              {group.title}
+                            </p>
                             <ul className="space-y-0.5">
-                              {MENU.others.map((item) => (
+                              {group.items.map((item) => (
                                 <li key={item.slug}>
                                   <Link
                                     to={procedurePath(item.slug)}
@@ -301,57 +300,72 @@ export function Header() {
                                 </li>
                               ))}
                             </ul>
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                          </div>
+                        ))
+                      ) : (
+                        <ul className="space-y-0.5">
+                          {MENU.others.map((item) => (
+                            <li key={item.slug}>
+                              <Link
+                                to={procedurePath(item.slug)}
+                                onClick={closeAll}
+                                className="block rounded-lg py-2 text-[15px] text-ink-soft active:bg-brand-50"
+                              >
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              ))}
-
-              <Link
-                to="/procedimientos"
-                onClick={closeAll}
-                aria-current={pathname === '/procedimientos' ? 'page' : undefined}
-                className="border-b border-brand-100/70 py-4 font-display text-lg font-medium"
-              >
-                Todos los procedimientos
-              </Link>
-              <Link
-                to={{ pathname: '/', hash: '#padecimientos' }}
-                onClick={closeAll}
-                className="border-b border-brand-100/70 py-4 font-display text-lg font-medium"
-              >
-                Urología oncológica
-              </Link>
-              <Link
-                to="/blog"
-                onClick={closeAll}
-                aria-current={inBlog ? 'page' : undefined}
-                className={cn(
-                  'border-b border-brand-100/70 py-4 font-display text-lg font-medium',
-                  inBlog && 'text-brand-600',
-                )}
-              >
-                Blog
-              </Link>
-
-              <div className="mt-6 space-y-3">
-                <WhatsAppButton size="lg" className="w-full" variant="primary">
-                  Agendar una cita
-                </WhatsAppButton>
-                <a
-                  href={CONTACT.phoneHref}
-                  className="flex items-center justify-center gap-2 rounded-2xl py-3.5 font-display font-medium text-brand-700 ring-1 ring-brand-200"
-                >
-                  <Phone className="size-4" aria-hidden />
-                  {CONTACT.phoneDisplay}
-                </a>
               </div>
+            ))}
+
+            <Link
+              to="/procedimientos"
+              onClick={closeAll}
+              aria-current={pathname === '/procedimientos' ? 'page' : undefined}
+              className="border-b border-brand-100/70 py-4 font-display text-lg font-medium"
+            >
+              Todos los procedimientos
+            </Link>
+            <Link
+              to={{ pathname: '/', hash: '#padecimientos' }}
+              onClick={closeAll}
+              className="border-b border-brand-100/70 py-4 font-display text-lg font-medium"
+            >
+              Urología oncológica
+            </Link>
+            <Link
+              to="/blog"
+              onClick={closeAll}
+              aria-current={inBlog ? 'page' : undefined}
+              className={cn(
+                'border-b border-brand-100/70 py-4 font-display text-lg font-medium',
+                inBlog && 'text-brand-600',
+              )}
+            >
+              Blog
+            </Link>
+
+            <div className="mt-6 space-y-3">
+              <WhatsAppButton size="lg" className="w-full" variant="primary">
+                Agendar una cita
+              </WhatsAppButton>
+              <a
+                href={CONTACT.phoneHref}
+                className="flex items-center justify-center gap-2 rounded-2xl py-3.5 font-display font-medium text-brand-700 ring-1 ring-brand-200"
+              >
+                <Phone className="size-4" aria-hidden />
+                {CONTACT.phoneDisplay}
+              </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      </div>
+      </div>
     </header>
   )
 }

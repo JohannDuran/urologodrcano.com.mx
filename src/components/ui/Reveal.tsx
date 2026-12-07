@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { createElement, useCallback, type CSSProperties, type ReactNode } from 'react'
+import { cn } from '@/lib/cn'
 
 type RevealProps = {
   children: ReactNode
@@ -9,20 +9,42 @@ type RevealProps = {
   as?: 'div' | 'li' | 'article' | 'section'
 }
 
-/** Aparece suavemente al entrar al viewport. Respeta prefers-reduced-motion. */
-export function Reveal({ children, className, delay = 0, y = 24, as = 'div' }: RevealProps) {
-  const reduce = useReducedMotion()
-  const Tag = motion[as]
+/**
+ * Un solo IntersectionObserver para todo el sitio. Al entrar en pantalla se añade
+ * la clase `is-in` y el CSS (solo opacity + transform) hace la transición.
+ * Sin librerías de animación: mucho más ligero que un observador por elemento.
+ */
+let io: IntersectionObserver | undefined
 
-  return (
-    <Tag
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </Tag>
+function observer() {
+  io ??= new IntersectionObserver(
+    (entries, o) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        e.target.classList.add('is-in')
+        o.unobserve(e.target)
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px' },
+  )
+  return io
+}
+
+export function Reveal({ children, className, delay = 0, y = 24, as: Tag = 'div' }: RevealProps) {
+  const ref = useCallback((el: HTMLElement | null) => {
+    if (!el) return
+    const o = observer()
+    o.observe(el)
+    return () => o.unobserve(el)
+  }, [])
+
+  return createElement(
+    Tag,
+    {
+      ref,
+      className: cn('reveal', className),
+      style: { '--d': `${delay}s`, '--y': `${y}px` } as CSSProperties,
+    },
+    children,
   )
 }

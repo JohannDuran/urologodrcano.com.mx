@@ -4,6 +4,7 @@ import { WhatsAppButton } from '@/components/ui/Button'
 import { Reveal } from '@/components/ui/Reveal'
 import { RichText } from '@/components/ui/RichText'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { Wave } from '@/components/ui/Wave'
 
 const ICONS: Record<(typeof CONDITIONS.items)[number]['icon'], LucideIcon> = {
   gem: Gem,
@@ -17,7 +18,7 @@ export function Conditions() {
     <section
       id="padecimientos"
       aria-labelledby="padecimientos-titulo"
-      className="relative overflow-hidden bg-white py-16 sm:py-20 lg:py-28"
+      className="relative overflow-hidden bg-white py-16 pb-24 sm:py-20 sm:pb-28 lg:py-28 lg:pb-36"
     >
       <div aria-hidden className="absolute -left-40 top-10 size-96 rounded-full bg-brand-100/70 blur-3xl" />
 
@@ -36,7 +37,7 @@ export function Conditions() {
             const Icon = ICONS[item.icon]
             return (
               <Reveal as="li" key={item.title} delay={(i % 2) * 0.1}>
-                <article className="group relative flex h-full gap-5 overflow-hidden rounded-3xl bg-surface p-6 ring-1 ring-brand-100 transition duration-300 hover:bg-white hover:shadow-soft hover:ring-brand-300 sm:p-8">
+                <article data-spot className="spot group relative flex h-full gap-5 overflow-hidden rounded-3xl bg-surface p-6 ring-1 ring-brand-100 transition duration-300 hover:bg-white hover:shadow-soft hover:ring-brand-300 sm:p-8">
                   <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-500 text-white shadow-glow transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                     <Icon className="size-7" aria-hidden />
                   </div>
@@ -65,6 +66,7 @@ export function Conditions() {
           </div>
         </Reveal>
       </div>
+      <Wave className="text-brand-950" />
     </section>
   )
 }

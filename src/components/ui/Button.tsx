@@ -32,10 +32,12 @@ export function WhatsAppButton({
   return (
     <a
       href={whatsappLink(message)}
+      data-magnet={size === 'lg' && variant !== 'ghost' ? '' : undefined}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
         'group inline-flex items-center justify-center gap-2.5 rounded-2xl font-display font-medium transition duration-200',
+        size === 'lg' && variant !== 'ghost' && 'magnet shine',
         size === 'md' ? 'px-5 py-3 text-[15px]' : 'px-7 py-4 text-base',
         variants[variant],
         className,

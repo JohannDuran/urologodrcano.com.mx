@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { POSTS, TOPICS, getPost, readingMinutes, type Block } from '@/data/blog'
 import { DOCTOR } from '@/data/site'
-import { BlogCard } from '@/components/blog/BlogCard'
+import { BlogCardLite } from '@/components/blog/BlogCardLite'
 import { BlogCover } from '@/components/blog/BlogCover'
 import { WhatsAppButton } from '@/components/ui/Button'
 import { ReadingProgress } from '@/components/ui/ReadingProgress'
@@ -264,7 +264,7 @@ export function BlogPost() {
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {related.map((p) => (
-              <BlogCard key={p.slug} post={p} />
+              <BlogCardLite key={p.slug} post={p} />
             ))}
           </div>
         </section>

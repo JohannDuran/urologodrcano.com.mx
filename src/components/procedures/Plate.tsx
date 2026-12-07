@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
-import type { PlateId } from '@/data/procedures'
+import type { PlateId } from '@/data/procedures-meta'
 import { cn } from '@/lib/cn'
 
 /**

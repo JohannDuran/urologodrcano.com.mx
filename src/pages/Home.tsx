@@ -1,21 +1,21 @@
 import { BlogPreview } from '@/components/BlogPreview'
-import { Conditions } from '@/components/Conditions'
 import { Credentials } from '@/components/Credentials'
 import { Doctor } from '@/components/Doctor'
 import { Faq } from '@/components/Faq'
-import { Hero } from '@/components/Hero'
 import { Location } from '@/components/Location'
-import { Surgeries } from '@/components/Surgeries'
 import { Testimonials } from '@/components/Testimonials'
 import { Urgent } from '@/components/Urgent'
+import { Film } from '@/film/Film'
 
+/**
+ * Portada: primero la película 3D (inicio, enfoque, cirugía, padecimientos y selector)
+ * y debajo las secciones informativas en claro.
+ */
 export function Home() {
   return (
     <main id="contenido">
-      <Hero />
+      <Film />
       <Credentials />
-      <Surgeries />
-      <Conditions />
       <Doctor />
       <Testimonials />
       <BlogPreview />
