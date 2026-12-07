@@ -23,7 +23,7 @@ export function Selector({ onFocus }: Props) {
   return (
     <div className="sel">
       <div className="sel-panel" data-lenis-prevent>
-        <h2 className="sel-title">Elige tu procedimiento</h2>
+        <h1 className="sel-title">Elige tu procedimiento</h1>
         <p className="sel-hint">Pasa el cursor o toca uno y mira qué parte del cuerpo interviene.</p>
 
         <div className="sel-groups" role="group" aria-label="Procedimientos">

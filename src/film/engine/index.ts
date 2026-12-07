@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -14,8 +15,8 @@ export type FilmEngine = {
 }
 
 export type FilmHooks = {
-  /** Capítulo activo (0 = inicio). */
-  onChapter: (index: number) => void
+  /** Capítulo que muestra esta página (cada sección vive en su propia página). */
+  chapter: ChapterId
   /** Se llama si WebGL no está disponible o se pierde el contexto. */
   onFail: () => void
   onReady: () => void
@@ -45,6 +46,15 @@ function curve(x: number, pts: [number, number][]) {
     }
   }
   return pts[pts.length - 1][1]
+}
+
+type Phase = 'hero' | 'enfoque' | 'cirugia' | 'build' | 'selector'
+const PHASE: Record<ChapterId, Phase> = {
+  hero: 'hero',
+  enfoque: 'enfoque',
+  cirugia: 'cirugia',
+  padecimientos: 'build',
+  selector: 'selector',
 }
 
 type Pose = {
@@ -88,10 +98,18 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
     return null
   }
   renderer.setClearColor(0x000000, 0)
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 0.95
   let dprMax = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2)
   renderer.setPixelRatio(dprMax)
 
   const scene = new THREE.Scene()
+  // Luz de entorno de estudio: da reflejos y volumen realistas a los órganos
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+  scene.environment = envTex
+  scene.environmentIntensity = 0.4
+  pmrem.dispose()
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80)
 
   const outer = buildOuter()
@@ -101,7 +119,7 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
   inner.group.visible = false
   system.group.visible = false
 
-  const timeMats: THREE.ShaderMaterial[] = [
+  const timeMats: { uniforms: Record<string, THREE.IUniform> }[] = [
     ...outer.mats,
     inner.tunnelMat,
     inner.laserMat,
@@ -243,7 +261,6 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
   let sceneKey = ''
   let snap = true
   let t = 0
-  let lastChapter = -1
   let irisHole = 90
 
   const fitDist = (w: number, h: number, fov: number, hFrac: number, wFrac: number) => {
@@ -278,21 +295,11 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
 
     const c = P.cirugia
     let key = 'outer'
-    let phase: 'hero' | 'enfoque' | 'cirugia' | 'build' | 'selector' = 'hero'
-
-    if (P.selector > 0.0001) phase = 'selector'
-    else if (P.padecimientos > 0.0001) phase = 'build'
-    else if (P.cirugia > 0.0001) phase = 'cirugia'
-    else if (P.enfoque > 0.0001) phase = 'enfoque'
+    // Cada página muestra un solo capítulo: la fase es fija
+    const phase = PHASE[hooks.chapter]
 
     if (phase === 'cirugia') key = c < 0.24 ? 'outer' : c < 0.94 ? 'inner' : 'system'
     else if (phase === 'build' || phase === 'selector') key = 'system'
-
-    const chapter = phase === 'hero' ? 0 : phase === 'enfoque' ? 1 : phase === 'cirugia' ? 2 : phase === 'build' ? 3 : 4
-    if (chapter !== lastChapter) {
-      lastChapter = chapter
-      hooks.onChapter(chapter)
-    }
 
     /* Visibilidad de escenas + portal oscuro */
     outer.group.visible = key === 'outer'
@@ -356,7 +363,7 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
       outer.ringMat.opacity = ring * (0.55 + 0.45 * pulse)
       outer.ringA.scale.setScalar(1 + ((t * 0.5) % 1) * 0.55)
       outer.ringB.scale.setScalar(1 + (((t * 0.5) + 0.5) % 1) * 0.55)
-      outer.stoneMat.color.set(pulse > 0.5 ? '#ffc060' : '#ffa938')
+      outer.stoneMat.emissiveIntensity = 0.22 + pulse * 0.35
       outer.stone.getWorldPosition(outer.stoneGlow.position)
       outer.stoneGlow.quaternion.copy(camera.quaternion)
       outer.stoneGlowMat.uniforms.uPower.value = 0.55 + 0.35 * pulse
@@ -370,6 +377,7 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
         [0.94, -9],
       ])
       const sway = Math.sin(t * 0.5) * 0.1
+      inner.head.position.set(cur.px, cur.py + 0.05, cur.pz - 0.2)
       setTarget([sway + hover * 0.2, Math.cos(t * 0.4) * 0.07 - hoverY * 0.12, z], [0, 0, z - 6], 52, portrait ? 0 : 0.16, portrait ? 0.07 : 0)
 
       // Piedra y láser
@@ -382,11 +390,11 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
       inner.stone.rotation.y = t * 0.25
       inner.stone.rotation.x = 0.4 + t * 0.12
       inner.stone.scale.setScalar(lerp(1, 0.55, smooth(0.2, 0.5, f)) * (1 - gone))
-      inner.stoneMat.emissiveIntensity = 0.5 + power * 1.6
       inner.laserMat.uniforms.uPower.value = power
       inner.glowMat.uniforms.uPower.value = power * (0.8 + 0.2 * Math.sin(t * 40))
       inner.laserLight.intensity = power * 60
       inner.glow.quaternion.copy(camera.quaternion)
+      inner.stoneMat.uniforms.uGlow.value = power * 0.9
       inner.tunnelMat.uniforms.uRelief.value = smooth(0.72, 0.9, c)
 
       // Fragmentos
@@ -563,6 +571,7 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose())
         else mat?.dispose?.()
       })
+      envTex.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       for (const id in wins)

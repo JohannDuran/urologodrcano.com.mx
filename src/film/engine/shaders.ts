@@ -1,78 +1,112 @@
 /** Sombreadores propios: baratos (sin texturas) y con el brillo "vidrio" de la marca. */
 
-export const organVert = /* glsl */ `
-  uniform float uTime;
-  uniform float uBreath;
-  varying vec3 vN;
-  varying vec3 vV;
-  varying vec3 vP;
-  void main() {
-    vec3 p = position;
-    p += normal * sin(uTime * 1.25 + position.y * 2.2 + position.x * 1.6) * 0.014 * uBreath;
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    vN = normalize(normalMatrix * normal);
-    vV = normalize(-mv.xyz);
-    vP = position;
-    gl_Position = projectionMatrix * mv;
+/** Ruido de gradiente 3D con derivadas (valor en .x, gradiente en .yzw). */
+export const noiseGLSL = /* glsl */ `
+  vec3 hash33(vec3 p) {
+    p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+    return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+  }
+  vec4 noised(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    vec3 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+    vec3 ga = hash33(i + vec3(0.0, 0.0, 0.0));
+    vec3 gb = hash33(i + vec3(1.0, 0.0, 0.0));
+    vec3 gc = hash33(i + vec3(0.0, 1.0, 0.0));
+    vec3 gd = hash33(i + vec3(1.0, 1.0, 0.0));
+    vec3 ge = hash33(i + vec3(0.0, 0.0, 1.0));
+    vec3 gf = hash33(i + vec3(1.0, 0.0, 1.0));
+    vec3 gg = hash33(i + vec3(0.0, 1.0, 1.0));
+    vec3 gh = hash33(i + vec3(1.0, 1.0, 1.0));
+    float va = dot(ga, f - vec3(0.0, 0.0, 0.0));
+    float vb = dot(gb, f - vec3(1.0, 0.0, 0.0));
+    float vc = dot(gc, f - vec3(0.0, 1.0, 0.0));
+    float vd = dot(gd, f - vec3(1.0, 1.0, 0.0));
+    float ve = dot(ge, f - vec3(0.0, 0.0, 1.0));
+    float vf = dot(gf, f - vec3(1.0, 0.0, 1.0));
+    float vg = dot(gg, f - vec3(0.0, 1.0, 1.0));
+    float vh = dot(gh, f - vec3(1.0, 1.0, 1.0));
+    return vec4(
+      va + u.x * (vb - va) + u.y * (vc - va) + u.z * (ve - va) + u.x * u.y * (va - vb - vc + vd) + u.y * u.z * (va - vc - ve + vg) + u.z * u.x * (va - vb - ve + vf) + (-va + vb + vc - vd + ve - vf - vg + vh) * u.x * u.y * u.z,
+      ga + u.x * (gb - ga) + u.y * (gc - ga) + u.z * (ge - ga) + u.x * u.y * (ga - gb - gc + gd) + u.y * u.z * (ga - gc - ge + gg) + u.z * u.x * (ga - gb - ge + gf) + (-ga + gb + gc - gd + ge - gf - gg + gh) * u.x * u.y * u.z +
+      du * (vec3(vb - va, vc - va, ve - va) + vec3(u.y, u.z, u.x) * vec3(va - vb - vc + vd, va - vc - ve + vg, va - vb - ve + vf) + vec3(u.z, u.x, u.y) * vec3(va - vb - ve + vf, va - vb - vc + vd, va - vc - ve + vg) + vec3(u.y * u.z, u.z * u.x, u.x * u.y) * (-va + vb + vc - vd + ve - vf - vg + vh))
+    );
+  }
+  vec4 fbmd(vec3 p) {
+    float a = 0.5;
+    vec4 r = vec4(0.0);
+    for (int i = 0; i < OCT; i++) {
+      vec4 n = noised(p);
+      r += vec4(n.x, n.yzw * 1.0) * a;
+      p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+      a *= 0.5;
+    }
+    return r;
   }
 `
 
-export const organFrag = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uRim;
-  uniform vec3 uHot;
-  uniform float uGlow;
-  uniform float uAlpha;
-  uniform float uDim;
-  uniform float uTime;
-  varying vec3 vN;
-  varying vec3 vV;
-  varying vec3 vP;
-  void main() {
-    vec3 n = normalize(vN);
-    float fres = pow(1.0 - max(dot(n, normalize(vV)), 0.0), 2.3);
-    float light = 0.5 + 0.5 * dot(n, normalize(vec3(0.45, 0.8, 0.6)));
-    float bands = 0.5 + 0.5 * sin(vP.y * 13.0 + sin(vP.x * 5.0 + uTime * 0.5) * 1.6);
-    vec3 col = uColor * (0.22 + 0.62 * light) + uRim * fres * 1.15 + uRim * bands * 0.045;
-    col += uHot * uGlow * (0.30 + fres * 1.3);
-    col *= mix(1.0, 0.32, uDim);
-    float a = (0.20 + fres * 0.72 + uGlow * 0.38) * uAlpha;
-    a = mix(a, a * 0.30, uDim);
-    gl_FragColor = vec4(col, a);
-    #include <colorspace_fragment>
-  }
-`
-
+/** Vista endoscópica del interior del riñón: mucosa húmeda iluminada por la luz del endoscopio. */
 export const tunnelVert = /* glsl */ `
   uniform float uTime;
-  varying vec3 vP;
-  varying float vDepth;
+  varying vec3 vW;
+  varying vec3 vLocal;
   void main() {
     vec3 p = position;
     float fold = sin(p.z * 1.7 + atan(p.y, p.x) * 3.0) * 0.10 + sin(p.z * 0.6 - uTime * 0.35) * 0.08;
     p.xy *= 1.0 + fold;
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    vP = p;
-    vDepth = -mv.z;
-    gl_Position = projectionMatrix * mv;
+    vLocal = p;
+    vec4 wp = modelMatrix * vec4(p, 1.0);
+    vW = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
   }
 `
 
 export const tunnelFrag = /* glsl */ `
   uniform float uTime;
   uniform float uRelief;
-  varying vec3 vP;
-  varying float vDepth;
+  varying vec3 vW;
+  varying vec3 vLocal;
+  #define OCT 3
+  ${noiseGLSL}
   void main() {
-    float ang = atan(vP.y, vP.x);
-    float vein = smoothstep(0.5, 0.0, abs(sin(ang * 5.0 + sin(vP.z * 0.9) * 1.8) * sin(vP.z * 1.4 + uTime * 0.15)));
-    float wave = smoothstep(0.82, 1.0, sin(vP.z * 1.15 - uTime * 1.9));
-    vec3 deep = mix(vec3(0.13, 0.015, 0.17), vec3(0.34, 0.05, 0.36), 0.5 + 0.5 * sin(vP.z * 0.6 - uTime * 0.4));
-    vec3 calm = vec3(0.20, 0.10, 0.46);
-    vec3 col = mix(deep, calm, uRelief);
-    col += vein * mix(vec3(0.95, 0.22, 0.70), vec3(0.62, 0.45, 1.0), uRelief) * 0.34;
-    col += wave * vec3(0.55, 0.20, 0.70) * 0.30;
-    col *= exp(-vDepth * 0.085);
+    vec3 toCam = cameraPosition - vW;
+    float dist = length(toCam);
+    vec3 V = toCam / dist;
+    vec3 base = normalize(vec3(-vW.x, -vW.y, 0.0));
+
+    // Relieve: pliegues anchos y rugosidad fina
+    vec4 big = fbmd(vec3(vW.xy * 0.9, vW.z * 0.55));
+    vec4 fine = fbmd(vW * 5.0 + 7.0);
+    vec3 g = big.yzw * 0.55 + fine.yzw * 0.16;
+    vec3 N = normalize(base - (g - dot(g, base) * base));
+
+    // Luz de endoscopio en la cámara
+    vec3 L = V;
+    float ndl = max(dot(N, L), 0.0);
+    float atten = 1.0 / (1.0 + dist * dist * 0.075);
+    vec3 H = normalize(L + V);
+
+    // Vasos finos (ruido en crestas) sobre mucosa rosada
+    float vn = fbmd(vec3(vLocal.x * 1.7, vLocal.y * 1.7, vLocal.z * 0.9) * 2.4).x;
+    float vessel = smoothstep(0.075, 0.0, abs(vn));
+    float vn2 = fbmd(vec3(vLocal.x * 3.6, vLocal.y * 3.6, vLocal.z * 1.8) * 2.4 + 11.0).x;
+    float vessel2 = smoothstep(0.05, 0.0, abs(vn2)) * 0.6;
+
+    float tone = clamp(big.x * 1.4 + 0.5, 0.0, 1.0);
+    vec3 mucosa = mix(vec3(0.46, 0.10, 0.085), vec3(0.88, 0.40, 0.30), tone);
+    mucosa = mix(mucosa, vec3(0.93, 0.58, 0.50), uRelief * 0.55);
+    mucosa = mix(mucosa, vec3(0.45, 0.04, 0.05), clamp(vessel + vessel2, 0.0, 1.0) * 0.8);
+
+    // Brillo húmedo: pequeños reflejos que cambian con el micro-relieve
+    float wet = pow(max(dot(N, H), 0.0), 70.0) * (0.55 + 0.45 * smoothstep(-0.1, 0.5, fine.x));
+    float sheen = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+    vec3 col = mucosa * (0.14 + 1.55 * ndl * atten);
+    col += vec3(1.0, 0.86, 0.78) * wet * atten * 2.4;
+    col += vec3(0.8, 0.22, 0.16) * sheen * 0.18 * atten;
+    // Profundidad: se oscurece hacia el fondo, con tono rojizo
+    col = mix(vec3(0.03, 0.005, 0.01), col, exp(-dist * 0.07));
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
@@ -96,7 +130,7 @@ export const laserFrag = /* glsl */ `
     float glow = smoothstep(1.0, 0.0, across);
     float flow = 0.75 + 0.25 * sin(vUv.y * 40.0 - uTime * 28.0);
     float flick = 0.88 + 0.12 * sin(uTime * 60.0);
-    vec3 col = mix(vec3(1.0, 0.25, 0.82), vec3(1.0, 0.96, 0.9), core);
+    vec3 col = mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.97, 0.88), core);
     float a = (core * 0.95 + glow * glow * 0.55) * flow * flick * uPower;
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>

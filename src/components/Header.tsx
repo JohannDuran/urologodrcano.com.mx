@@ -83,7 +83,7 @@ export function Header() {
       >
       <div className="flex h-[4.25rem] items-center justify-between gap-4 pl-4 pr-3 sm:h-[4.75rem] sm:pl-6 sm:pr-4 lg:h-[5.25rem] lg:pl-8 lg:pr-5">
         <Link
-          to={{ pathname: '/', hash: '#inicio' }}
+          to="/"
           className="shrink-0"
           aria-label="Dr. Vicente E. Cano Pérez — Inicio"
           onClick={closeAll}
@@ -205,7 +205,7 @@ export function Header() {
             </div>
           </div>
 
-          <Link to={{ pathname: '/', hash: '#padecimientos' }} className={triggerClass}>
+          <Link to="/padecimientos" className={triggerClass}>
             Urología oncológica
           </Link>
           <Link
@@ -332,7 +332,7 @@ export function Header() {
               Todos los procedimientos
             </Link>
             <Link
-              to={{ pathname: '/', hash: '#padecimientos' }}
+              to="/padecimientos"
               onClick={closeAll}
               className="border-b border-brand-100/70 py-4 font-display text-lg font-medium"
             >

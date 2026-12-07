@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { BackButton } from '@/components/BackButton'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { WhatsAppFab } from '@/components/WhatsAppFab'
@@ -35,6 +36,7 @@ export function Layout() {
       <Header />
       <Outlet />
       <Footer />
+      <BackButton />
       <WhatsAppFab />
     </>
   )

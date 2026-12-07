@@ -11,6 +11,17 @@ const BlogPost = lazy(() => import('@/pages/BlogPost').then((m) => ({ default: m
 const ProceduresIndex = lazy(() => import('@/pages/ProceduresIndex').then((m) => ({ default: m.ProceduresIndex })))
 const ProcedurePage = lazy(() => import('@/pages/ProcedurePage').then((m) => ({ default: m.ProcedurePage })))
 
+// Una página por sección (cada una carga su propio motor 3D solo cuando se visita)
+const sec = (name: string) => lazy(() => import('@/pages/sections').then((m) => ({ default: m[name as keyof typeof m] as React.ComponentType })))
+const EnfoquePage = sec('EnfoquePage')
+const CirugiaPage = sec('CirugiaPage')
+const PadecimientosPage = sec('PadecimientosPage')
+const ProcedimientosPage = sec('ProcedimientosPage')
+const DoctorPage = sec('DoctorPage')
+const TestimoniosPage = sec('TestimoniosPage')
+const ContactoPage = sec('ContactoPage')
+const PreguntasPage = sec('PreguntasPage')
+
 export default function App() {
   return (
     <Suspense fallback={<div className="min-h-screen" aria-busy />}>
@@ -19,7 +30,15 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="blog" element={<BlogIndex />} />
         <Route path="blog/:slug" element={<BlogPost />} />
-        <Route path="procedimientos" element={<ProceduresIndex />} />
+        <Route path="enfoque" element={<EnfoquePage />} />
+        <Route path="cirugia" element={<CirugiaPage />} />
+        <Route path="padecimientos" element={<PadecimientosPage />} />
+        <Route path="procedimientos" element={<ProcedimientosPage />} />
+        <Route path="procedimientos/lista" element={<ProceduresIndex />} />
+        <Route path="doctor" element={<DoctorPage />} />
+        <Route path="testimonios" element={<TestimoniosPage />} />
+        <Route path="contacto" element={<ContactoPage />} />
+        <Route path="preguntas" element={<PreguntasPage />} />
         <Route path="procedimientos/:slug" element={<ProcedurePage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
