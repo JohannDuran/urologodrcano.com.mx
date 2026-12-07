@@ -1,45 +1,10 @@
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { PartId } from '../data'
-import {
-  dustFrag,
-  dustVert,
-  glowFrag,
-  glowVert,
-  laserFrag,
-  laserVert,
-  organFrag,
-  organVert,
-  tunnelFrag,
-  tunnelVert,
-} from './shaders'
-
-const COLOR = new THREE.Color('#6a1fb0')
-const RIM = new THREE.Color('#dcb0ff')
-const HOT = new THREE.Color('#ff7ae0')
-
-/* ------------------------------------------------------------------ */
-/* Materiales                                                          */
-/* ------------------------------------------------------------------ */
-
-export function organMaterial(alpha = 1) {
-  return new THREE.ShaderMaterial({
-    vertexShader: organVert,
-    fragmentShader: organFrag,
-    transparent: true,
-    depthWrite: false,
-    uniforms: {
-      uTime: { value: 0 },
-      uBreath: { value: 1 },
-      uColor: { value: COLOR.clone() },
-      uRim: { value: RIM.clone() },
-      uHot: { value: HOT.clone() },
-      uGlow: { value: 0 },
-      uAlpha: { value: alpha },
-      uDim: { value: 0 },
-    },
-  })
-}
+import { anatomyMaterial, LOOKS, type AnatomyMaterial } from './anatomy'
+import { dustFrag, dustVert, glowFrag, glowVert, laserFrag, laserVert, tunnelFrag, tunnelVert } from './shaders'
+import { buildSection } from './section'
+import { bean } from './shape'
 
 function additive(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>) {
   return new THREE.ShaderMaterial({
@@ -53,22 +18,27 @@ function additive(vertexShader: string, fragmentShader: string, uniforms: Record
   })
 }
 
+/** Luces de estudio: principal cálida, contraluz magenta de la marca y relleno frío. */
+function studioLights(group: THREE.Group) {
+  const key = new THREE.DirectionalLight('#fff1e6', 2.0)
+  key.position.set(-2.5, 3.2, 4)
+  const rim = new THREE.DirectionalLight('#b04dff', 1.5)
+  rim.position.set(3.5, 1.2, -3)
+  const fill = new THREE.DirectionalLight('#7aa8ff', 0.4)
+  fill.position.set(3, -2, 3)
+  group.add(key, rim, fill, new THREE.AmbientLight('#4a2a70', 0.35))
+}
+
 /* ------------------------------------------------------------------ */
 /* Geometrías                                                          */
 /* ------------------------------------------------------------------ */
 
-/** Riñón en forma de frijol: esfera deformada con la hendidura (hilio) hacia +x. */
 export function kidneyGeometry() {
-  let g: THREE.BufferGeometry = new THREE.SphereGeometry(1, 44, 30)
+  let g: THREE.BufferGeometry = new THREE.SphereGeometry(1, 72, 52)
   const pos = g.attributes.position
-  const v = new THREE.Vector3()
   for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i)
-    const y = v.y
-    let x = v.x * 0.62 + 0.2 * y * y
-    const dent = Math.exp(-(y * y) / 0.11 - (v.z * v.z) / 0.3) * Math.max(v.x, 0)
-    x -= dent * 0.58
-    pos.setXYZ(i, x, y, v.z * 0.5)
+    const p = bean(pos.getX(i), pos.getY(i), pos.getZ(i))
+    pos.setXYZ(i, p[0], p[1], p[2])
   }
   g.deleteAttribute('uv')
   g.deleteAttribute('normal')
@@ -77,43 +47,102 @@ export function kidneyGeometry() {
   return g
 }
 
-function ellipsoid(sx: number, sy: number, sz: number, seg = 28) {
+function ellipsoid(sx: number, sy: number, sz: number, seg = 40) {
   const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75))
   g.scale(sx, sy, sz)
   return g
 }
 
-function tube(points: [number, number, number][], radius: number, segs = 36) {
+function tube(points: [number, number, number][], radius: number, segs = 48, radial = 14) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
-  return new THREE.TubeGeometry(curve, segs, radius, 10, false)
+  return new THREE.TubeGeometry(curve, segs, radius, radial, false)
+}
+
+/** Próstata: forma de castaña (más ancha arriba, se afina hacia la uretra). */
+function prostateGeometry() {
+  const g = new THREE.SphereGeometry(1, 40, 30)
+  const pos = g.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    const y = pos.getY(i)
+    const z = pos.getZ(i)
+    const taper = 1 + 0.38 * y
+    pos.setXYZ(i, x * 0.38 * taper, y * 0.3, z * 0.3 * taper)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+/** Vejiga: cúpula con base aplanada y leve pliegue en la parte superior. */
+function bladderGeometry() {
+  const g = new THREE.SphereGeometry(1, 56, 42)
+  const pos = g.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    let y = pos.getY(i)
+    const z = pos.getZ(i)
+    if (y < 0) y *= 0.82
+    const dome = y > 0 ? 1 + 0.06 * y : 1
+    pos.setXYZ(i, x * 0.66 * dome, y * 0.58, z * 0.56 * dome)
+  }
+  g.computeVertexNormals()
+  return g
 }
 
 /* ------------------------------------------------------------------ */
-/* Escena exterior: riñón de cristal con un cálculo dentro              */
+/* Escena exterior: riñón en corte anatómico con un cálculo en un cáliz */
 /* ------------------------------------------------------------------ */
 
 export type Outer = ReturnType<typeof buildOuter>
 
+const CUT_Z = 0.02
+
 export function buildOuter() {
   const group = new THREE.Group()
-  const mats: THREE.ShaderMaterial[] = []
+  const mats: AnatomyMaterial[] = []
+  studioLights(group)
 
-  const kidneyMat = organMaterial(1.15)
-  mats.push(kidneyMat)
-  const kidney = new THREE.Mesh(kidneyGeometry(), kidneyMat)
   const SCALE = 1.7
+  const kidney = new THREE.Group()
   kidney.scale.setScalar(SCALE)
   group.add(kidney)
 
-  // Cálculo (piedra) ámbar que se ve a través del cristal
-  const stoneMat = new THREE.MeshBasicMaterial({ color: '#ffb23c' })
-  const stone = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), stoneMat)
-  stone.position.set(-0.18, -0.34, 0.05)
+  const shellMat = anatomyMaterial(LOOKS.kidney, { cut: CUT_Z, seed: 1.3 })
+  mats.push(shellMat)
+  const shell = new THREE.Mesh(kidneyGeometry(), shellMat)
+  kidney.add(shell)
+
+  // Superficie del corte: corteza, pirámides renales, cálices y seno renal
+  const section = buildSection(CUT_Z)
+  kidney.add(section.mesh)
+
+  // Cálculo ámbar dentro de un cáliz inferior
+  const stoneMat = new THREE.MeshStandardMaterial({
+    color: '#caa566',
+    roughness: 0.62,
+    metalness: 0.02,
+    flatShading: true,
+    emissive: '#ff8a1f',
+    emissiveIntensity: 0.25,
+  })
+  const stone = new THREE.Mesh(stoneGeometry(0.075, 3, 7), stoneMat)
+  stone.position.copy(section.stoneAt)
   kidney.add(stone)
   const stoneGlowMat = additive(glowVert, glowFrag, { uColor: { value: new THREE.Color('#ff9a2a') }, uPower: { value: 0.9 } })
   const stoneGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), stoneGlowMat)
-  stoneGlow.scale.setScalar(1.5)
+  stoneGlow.scale.setScalar(1.1)
   group.add(stoneGlow)
+
+  // Vasos y uréter en el hilio (arteria, vena y uréter hacia abajo)
+  const artery = anatomyMaterial(LOOKS.vessel, { seed: 2.1 })
+  const vein = anatomyMaterial(LOOKS.vein, { seed: 4.7 })
+  const ureter = anatomyMaterial(LOOKS.ureter, { seed: 6.2 })
+  mats.push(artery, vein, ureter)
+  kidney.add(
+    new THREE.Mesh(tube([[0.05, 0.12, -0.04], [0.3, 0.15, -0.05], [0.64, 0.24, -0.06], [0.98, 0.52, -0.06]], 0.035, 36, 12), artery),
+    new THREE.Mesh(tube([[0.05, -0.02, -0.1], [0.34, 0.0, -0.1], [0.68, 0.06, -0.1], [1.02, 0.22, -0.1]], 0.05, 36, 12), vein),
+    new THREE.Mesh(tube([[0.0, -0.12, -0.04], [0.25, -0.24, -0.04], [0.55, -0.55, -0.04], [0.66, -1.0, -0.04], [0.66, -1.5, -0.04]], 0.04, 48, 12), ureter),
+  )
 
   // Anillos del "portal" alrededor del hilio
   const ringMat = new THREE.MeshBasicMaterial({
@@ -132,15 +161,32 @@ export function buildOuter() {
     kidney.add(r)
   }
 
-  // Polvo flotante
-  const dust = makeDust(260, 6.5, 11, '#d6a6ff')
+  const dust = makeDust(200, 6.5, 11, '#d6a6ff')
   group.add(dust.points)
 
   return { group, kidney, stoneMat, stone, stoneGlow, stoneGlowMat, ringA, ringB, ringMat, dust, mats, SCALE }
 }
 
+/** Cálculo irregular (tipo "mora"): esfera con crestas y protuberancias. */
+function stoneGeometry(radius: number, detail: number, seed: number) {
+  const g = new THREE.IcosahedronGeometry(radius, detail)
+  const sp = g.attributes.position
+  const v = new THREE.Vector3()
+  for (let i = 0; i < sp.count; i++) {
+    v.fromBufferAttribute(sp, i)
+    const n =
+      Math.sin(v.x * (9 / radius) * 0.3 + seed) * Math.cos(v.y * (8 / radius) * 0.3 - seed * 0.7) * 0.5 +
+      Math.sin(v.z * (17 / radius) * 0.3 + v.x * (5 / radius) * 0.3) * 0.28 +
+      Math.abs(Math.sin(v.y * (30 / radius) * 0.3 + v.z * (22 / radius) * 0.3 + seed)) * 0.22
+    v.multiplyScalar(1 + n * 0.28)
+    sp.setXYZ(i, v.x * 1.12, v.y * 0.9, v.z)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
 /* ------------------------------------------------------------------ */
-/* Escena interior: túnel, cálculo, láser y fragmentos                  */
+/* Escena interior: endoscopía dentro del riñón, cálculo, láser         */
 /* ------------------------------------------------------------------ */
 
 export type Inner = ReturnType<typeof buildInner>
@@ -150,7 +196,7 @@ const FRAGMENTS = 46
 export function buildInner() {
   const group = new THREE.Group()
 
-  const tunnelGeo = new THREE.CylinderGeometry(1.75, 1.75, 34, 60, 70, true)
+  const tunnelGeo = new THREE.CylinderGeometry(1.75, 1.75, 34, 72, 90, true)
   tunnelGeo.rotateX(Math.PI / 2)
   const tunnelMat = new THREE.ShaderMaterial({
     vertexShader: tunnelVert,
@@ -162,43 +208,28 @@ export function buildInner() {
   tunnel.position.z = -2
   group.add(tunnel)
 
-  // Cálculo con relieve irregular
-  const stoneGeo = new THREE.IcosahedronGeometry(0.62, 2)
-  const sp = stoneGeo.attributes.position
-  const v = new THREE.Vector3()
-  for (let i = 0; i < sp.count; i++) {
-    v.fromBufferAttribute(sp, i)
-    const n = Math.sin(v.x * 7.1 + v.y * 3.3) * Math.cos(v.y * 6.2 - v.z * 4.1) * 0.5 + Math.sin(v.z * 9.3 + v.x * 2.1) * 0.25
-    v.multiplyScalar(1 + n * 0.22)
-    sp.setXYZ(i, v.x * 1.1, v.y * 0.92, v.z)
-  }
-  stoneGeo.computeVertexNormals()
-  const stoneMat = new THREE.MeshStandardMaterial({
-    color: '#e3a23a',
-    roughness: 0.55,
-    metalness: 0.08,
-    flatShading: true,
-    emissive: '#8a3d00',
-    emissiveIntensity: 0.55,
-  })
-  const stone = new THREE.Mesh(stoneGeo, stoneMat)
+  // Cálculo con relieve irregular (oxalato de calcio: ocre, rugoso)
+  const stoneMat = anatomyMaterial(LOOKS.stone, { seed: 9.1 })
+  stoneMat.transparent = false
+  stoneMat.uniforms.uBreath.value = 0
+  ;(stoneMat.uniforms.uHot.value as THREE.Color).set('#ff9a3c')
+  const stone = new THREE.Mesh(stoneGeometry(0.62, 5, 3), stoneMat)
   const STONE_Z = -6
   stone.position.set(0, 0, STONE_Z)
   group.add(stone)
 
-  // Luces
-  group.add(new THREE.AmbientLight('#7a4fb0', 1.1))
-  const key = new THREE.DirectionalLight('#ffe6c8', 2.2)
-  key.position.set(-1.5, 2, 2)
-  group.add(key)
-  const laserLight = new THREE.PointLight('#ff5fd0', 0, 9, 2)
+  // Luz del endoscopio (sigue a la cámara) y luces de apoyo
+  const head = new THREE.PointLight('#ffe3d0', 40, 18, 2)
+  group.add(head)
+  group.add(new THREE.AmbientLight('#80402a', 0.5))
+  const laserLight = new THREE.PointLight('#ffb070', 0, 9, 2)
   laserLight.position.set(0.7, 0.6, STONE_Z + 1.3)
   group.add(laserLight)
 
   // Láser: dos planos cruzados (siempre visibles desde cualquier ángulo)
   const laserMat = additive(laserVert, laserFrag, { uTime: { value: 0 }, uPower: { value: 0 } })
   const laser = new THREE.Group()
-  const planeGeo = new THREE.PlaneGeometry(0.34, 14)
+  const planeGeo = new THREE.PlaneGeometry(0.2, 14)
   planeGeo.translate(0, 7, 0)
   const l1 = new THREE.Mesh(planeGeo, laserMat)
   const l2 = new THREE.Mesh(planeGeo, laserMat)
@@ -209,18 +240,18 @@ export function buildInner() {
   laser.position.set(0.15, 0.1, STONE_Z + 0.4)
   group.add(laser)
 
-  const glowMat = additive(glowVert, glowFrag, { uColor: { value: new THREE.Color('#ff7be5') }, uPower: { value: 0 } })
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), glowMat)
+  const glowMat = additive(glowVert, glowFrag, { uColor: { value: new THREE.Color('#ffb36a') }, uPower: { value: 0 } })
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), glowMat)
   glow.position.set(0.1, 0.05, STONE_Z + 0.9)
   group.add(glow)
 
-  // Fragmentos
+  // Fragmentos del cálculo
   const fragMat = new THREE.MeshStandardMaterial({
-    color: '#f0b04a',
-    roughness: 0.5,
+    color: '#c9a566',
+    roughness: 0.7,
     flatShading: true,
-    emissive: '#8a3d00',
-    emissiveIntensity: 0.5,
+    emissive: '#7a3606',
+    emissiveIntensity: 0.18,
   })
   const frags = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.1, 0), fragMat, FRAGMENTS)
   frags.frustumCulled = false
@@ -236,12 +267,15 @@ export function buildInner() {
   })
   group.add(frags)
 
-  const dust = makeDust(420, 3.2, 34, '#f3c4ff')
+  // Partículas en suspensión (sedimento en el líquido de irrigación)
+  const dust = makeDust(260, 3.2, 34, '#ffd9c8')
+  dust.mat.uniforms.uOpacity.value = 0.45
   dust.points.position.z = -2
   group.add(dust.points)
 
   return {
     group,
+    head,
     tunnelMat,
     stone,
     stoneMat,
@@ -257,13 +291,13 @@ export function buildInner() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Sistema urinario esquemático (lo que se "construye" y se explora)    */
+/* Sistema urinario (lo que se "construye" y se explora)                */
 /* ------------------------------------------------------------------ */
 
 export type Part = {
   id: PartId
   mesh: THREE.Mesh
-  mat: THREE.ShaderMaterial
+  mat: AnatomyMaterial
   home: THREE.Vector3
   /** Ventana del progreso de construcción [inicio, fin] en que aparece. */
   window: [number, number]
@@ -276,9 +310,18 @@ export type System = ReturnType<typeof buildSystem>
 export function buildSystem() {
   const group = new THREE.Group()
   const parts: Part[] = []
+  studioLights(group)
 
-  const add = (id: PartId, geo: THREE.BufferGeometry, pos: [number, number, number], window: [number, number], rotY = 0) => {
-    const mat = organMaterial(1)
+  const add = (
+    id: PartId,
+    geo: THREE.BufferGeometry,
+    look: keyof typeof LOOKS,
+    pos: [number, number, number],
+    window: [number, number],
+    rotY = 0,
+    seed = 0,
+  ) => {
+    const mat = anatomyMaterial(LOOKS[look], { seed })
     const mesh = new THREE.Mesh(geo, mat)
     mesh.position.set(...pos)
     mesh.rotation.y = rotY
@@ -286,32 +329,66 @@ export function buildSystem() {
     parts.push({ id, mesh, mat, home: new THREE.Vector3(...pos), window, glow: 0, dim: 0 })
     return mesh
   }
+  /** Pieza hija que comparte brillo, atenuación y aparición con su órgano. */
+  const child = (parent: Part, geo: THREE.BufferGeometry, look: keyof typeof LOOKS, seed = 0) => {
+    const m = new THREE.Mesh(geo, anatomyMaterial(LOOKS[look], { seed, shared: parent.mat.uniforms }))
+    parent.mesh.add(m)
+    return m
+  }
 
   const kGeo = kidneyGeometry()
-  const k = add('kidneyL', kGeo, [-1.3, 1.55, 0], [0.7, 0.9])
+  const k = add('kidneyL', kGeo, 'kidney', [-1.3, 1.55, 0], [0.7, 0.9], 0, 1.3)
   k.scale.setScalar(0.82)
-  const k2 = add('kidneyR', kGeo, [1.3, 1.55, 0], [0.7, 0.9], Math.PI)
+  const k2 = add('kidneyR', kGeo, 'kidney', [1.3, 1.55, 0], [0.7, 0.9], Math.PI, 5.9)
   k2.scale.setScalar(0.82)
 
-  add('ureterL', tube([[-1.05, 1.45, 0], [-0.85, 0.75, 0.06], [-0.55, 0.05, 0.08], [-0.3, -0.2, 0.02]], 0.05), [0, 0, 0], [0.56, 0.72])
-  add('ureterR', tube([[1.05, 1.45, 0], [0.85, 0.75, 0.06], [0.55, 0.05, 0.08], [0.3, -0.2, 0.02]], 0.05), [0, 0, 0], [0.56, 0.72])
+  add('ureterL', tube([[-1.05, 1.45, 0], [-0.9, 0.8, 0.05], [-0.62, 0.1, 0.08], [-0.34, -0.22, 0.03]], 0.05, 64, 12), 'ureter', [0, 0, 0], [0.56, 0.72], 0, 2.2)
+  add('ureterR', tube([[1.05, 1.45, 0], [0.9, 0.8, 0.05], [0.62, 0.1, 0.08], [0.34, -0.22, 0.03]], 0.05, 64, 12), 'ureter', [0, 0, 0], [0.56, 0.72], 0, 3.4)
 
-  add('bladder', ellipsoid(0.66, 0.58, 0.58, 32), [0, -0.62, 0], [0.42, 0.58])
-  add('prostate', ellipsoid(0.34, 0.27, 0.3, 24), [0, -1.38, 0], [0.28, 0.44])
-  add('urethra', tube([[0, -1.55, 0], [0, -1.95, 0.05], [0, -2.25, 0.12]], 0.045, 14), [0, 0, 0], [0.0, 0.14])
-  const ext = add('external', new THREE.CapsuleGeometry(0.15, 0.55, 8, 16), [0, -2.35, 0.14], [0.0, 0.14])
+  add('bladder', bladderGeometry(), 'bladder', [0, -0.62, 0], [0.42, 0.58], 0, 4.1)
+  const pr = add('prostate', prostateGeometry(), 'prostate', [0, -1.38, 0], [0.28, 0.44], 0, 7.7)
+  pr.rotation.x = 0.1
+  add('urethra', tube([[0, -1.5, 0], [0, -1.95, 0.05], [0, -2.25, 0.12]], 0.045, 24, 12), 'ureter', [0, 0, 0], [0.0, 0.14], 0, 1.1)
+  const ext = add('external', new THREE.CapsuleGeometry(0.15, 0.55, 12, 24), 'prostate', [0, -2.35, 0.14], [0.0, 0.14], 0, 8.8)
   ext.rotation.z = 0
-  add('testisL', ellipsoid(0.3, 0.38, 0.3, 24), [-0.58, -2.75, 0.02], [0.1, 0.3])
-  add('testisR', ellipsoid(0.3, 0.38, 0.3, 24), [0.58, -2.75, 0.02], [0.1, 0.3])
+  add('testisL', ellipsoid(0.3, 0.38, 0.3, 40), 'testis', [-0.58, -2.75, 0.02], [0.1, 0.3], 0, 3.3)
+  add('testisR', ellipsoid(0.3, 0.38, 0.3, 40), 'testis', [0.58, -2.75, 0.02], [0.1, 0.3], 0, 6.6)
+
+  // Aorta y vena cava con las arterias y venas renales (tubos que se unen a cada riñón)
+  const vess = add(
+    'vessels',
+    tube([[-0.07, 1.9, -0.18], [-0.07, 1.0, -0.18], [-0.08, 0.2, -0.18], [-0.12, -0.45, -0.16]], 0.07, 64, 14),
+    'vessel',
+    [0, 0, 0],
+    [0.62, 0.78],
+    0,
+    5.5,
+  )
+  const vp = parts[parts.length - 1]
+  child(vp, tube([[0.1, 1.9, -0.2], [0.1, 1.0, -0.2], [0.1, 0.2, -0.2], [0.12, -0.45, -0.18]], 0.085, 64, 14), 'vein', 2.4)
+  child(vp, tube([[-0.07, 1.25, -0.18], [-0.35, 1.38, -0.12], [-0.7, 1.5, -0.04], [-0.98, 1.55, 0.0]], 0.032, 40, 10), 'vessel', 1.4)
+  child(vp, tube([[0.1, 1.15, -0.2], [0.4, 1.3, -0.12], [0.72, 1.46, -0.04], [1.0, 1.55, 0.0]], 0.032, 40, 10), 'vessel', 1.9)
+  child(vp, tube([[0.1, 1.0, -0.2], [0.42, 1.06, -0.1], [0.74, 1.34, -0.02], [1.0, 1.5, 0.02]], 0.04, 40, 10), 'vein', 3.8)
+  child(vp, tube([[-0.07, 1.02, -0.18], [-0.38, 1.12, -0.1], [-0.72, 1.4, -0.02], [-0.98, 1.5, 0.02]], 0.04, 40, 10), 'vein', 4.4)
+  vess.renderOrder = 0
+
+  // Epidídimo y cordón espermático de cada testículo
+  for (const sx of [-1, 1]) {
+    const t = parts.find((p) => p.id === (sx < 0 ? 'testisL' : 'testisR'))!
+    child(t, tube([[0.12 * -sx, 0.32, -0.12], [0.2 * -sx, 0.05, -0.2], [0.12 * -sx, -0.3, -0.12]], 0.05, 24, 10), 'ureter', 2.6)
+    child(t, tube([[0.02 * sx, 0.34, 0.0], [-0.08 * sx, 0.7, 0.0], [-0.28 * sx, 1.1, 0.05], [-0.5 * sx, 1.0, 0.1]], 0.045, 40, 10), 'ureter', 3.9)
+    child(t, tube([[0.1 * -sx, 0.34, -0.04], [0.0, 0.72, -0.05], [-0.2 * sx, 1.12, 0.0]], 0.022, 30, 8), 'vessel', 1.7)
+  }
 
   // Los tubos tienen su posición dentro de la geometría: su "home" es el centro real
   for (const p of parts) {
     if (p.id === 'ureterL') p.home.set(-0.7, 0.6, 0)
     if (p.id === 'ureterR') p.home.set(0.7, 0.6, 0)
     if (p.id === 'urethra') p.home.set(0, -1.9, 0)
+    if (p.id === 'vessels') p.home.set(0, 0.8, 0)
   }
 
-  const dust = makeDust(160, 5, 12, '#d6a6ff')
+  const dust = makeDust(120, 5, 12, '#d6a6ff')
   group.add(dust.points)
 
   return { group, parts, dust }

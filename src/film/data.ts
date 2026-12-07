@@ -12,6 +12,7 @@ export type PartId =
   | 'testisL'
   | 'testisR'
   | 'external'
+  | 'vessels'
 
 /** Qué piezas se iluminan al elegir cada procedimiento. */
 export const PROCEDURE_PARTS: Record<string, PartId[]> = {
