@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { ConsultaProvider } from '@/components/ConsultaProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { WhatsAppFab } from '@/components/WhatsAppFab'
@@ -31,13 +32,13 @@ export function Layout() {
   useEffect(() => initPointerFx(), [])
 
   return (
-    <>
+    <ConsultaProvider>
       <ScrollManager />
       <Header />
       <Outlet />
       <Footer />
       <BackButton />
       <WhatsAppFab />
-    </>
+    </ConsultaProvider>
   )
 }

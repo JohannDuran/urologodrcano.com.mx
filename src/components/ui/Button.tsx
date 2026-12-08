@@ -2,6 +2,7 @@ import { MessageCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { whatsappLink } from '@/data/site'
+import { useConsulta } from '@/components/ConsultaProvider'
 
 type CtaProps = {
   children: ReactNode
@@ -23,28 +24,46 @@ const variants = {
 /** Botón que abre WhatsApp (todos los CTA del sitio original apuntan ahí). */
 export function WhatsAppButton({
   children,
-  message = 'Hola Dr. Cano, me gustaría agendar una cita.',
+  message,
   variant = 'primary',
   size = 'md',
   className,
   icon = true,
 }: CtaProps) {
-  return (
-    <a
-      href={whatsappLink(message)}
-      data-magnet={size === 'lg' && variant !== 'ghost' ? '' : undefined}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        'group inline-flex items-center justify-center gap-2.5 rounded-2xl font-display font-medium transition duration-200',
-        size === 'lg' && variant !== 'ghost' && 'magnet shine',
-        size === 'md' ? 'px-5 py-3 text-[15px]' : 'px-7 py-4 text-base',
-        variants[variant],
-        className,
-      )}
-    >
+  const consulta = useConsulta()
+  const classes = cn(
+    'group inline-flex items-center justify-center gap-2.5 rounded-2xl font-display font-medium transition duration-200',
+    size === 'lg' && variant !== 'ghost' && 'magnet shine',
+    size === 'md' ? 'px-5 py-3 text-[15px]' : 'px-7 py-4 text-base',
+    variants[variant],
+    className,
+  )
+  const content = (
+    <>
       {icon && <MessageCircle className="size-5 transition-transform group-hover:scale-110" aria-hidden />}
       {children}
+    </>
+  )
+  const magnet = size === 'lg' && variant !== 'ghost' ? '' : undefined
+
+  // Sin mensaje propio: abre el formulario de consulta (que arma el mensaje de WhatsApp)
+  if (!message && consulta) {
+    return (
+      <button type="button" data-magnet={magnet} aria-haspopup="dialog" onClick={consulta.open} className={classes}>
+        {content}
+      </button>
+    )
+  }
+
+  return (
+    <a
+      href={whatsappLink(message ?? 'Hola Dr. Cano, me gustaría agendar una cita.')}
+      data-magnet={magnet}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={classes}
+    >
+      {content}
     </a>
   )
 }

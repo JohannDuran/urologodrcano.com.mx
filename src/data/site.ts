@@ -6,13 +6,13 @@
 export const DOCTOR = {
   name: 'Dr. Vicente E. Cano Pérez',
   title: 'Urólogo Certificado en Mérida, Yucatán.',
-  eyebrow: 'Dr. Vicente E. Cano Pérez · Urólogo certificado',
+  eyebrow: 'Clínica de urología avanzada en Mérida',
 } as const
 
 export const CONTACT = {
   phoneDisplay: '+52 999 129 3522',
   phoneHref: 'tel:+529991293522',
-  whatsapp: 'https://wa.me/529991293522',
+  whatsapp: 'https://wa.me/529911077880',
   mapsCid: 'https://maps.google.com/?cid=8999450128725892208',
   mapsDirections:
     "https://www.google.com/maps/dir//''/data=!4m7!4m6!1m1!4e2!1m2!1m1!1s0x8f5673fc54621711:0x7ce47836008cdc70!3e0",
@@ -65,7 +65,7 @@ export const IMAGES = {
 /* ------------------------------------------------------------------ */
 
 export const HERO = {
-  title: 'Clínica de Urología Avanzada en Mérida',
+  title: 'Dr. Vicente E. Cano Pérez',
   intro:
     'Somos un equipo de Urólogos en Mérida especializado en ofrecerte un tratamiento urológico integral. Para lograrlo, nos aseguramos de brindarte 3 cosas:',
   pillars: [

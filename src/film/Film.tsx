@@ -119,10 +119,6 @@ export function Film({ chapter: ch }: { chapter: ChapterId }) {
                   <WhatsAppButton size="lg" variant="primary" className="hero-btn">
                     {HERO.cta}
                   </WhatsAppButton>
-                  <a href="#enfoque" className="hero-link group">
-                    Cómo trabajamos
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                  </a>
                 </div>
                 <p className="hero-rating">
                   <Star className="size-4 fill-amber-300 text-amber-300" aria-hidden />
