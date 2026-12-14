@@ -86,7 +86,7 @@ export function Film({ chapter: ch }: { chapter: ChapterId }) {
 
   return (
     <section
-      id={ch === 'hero' ? 'inicio' : undefined}
+      id={ch === 'hero' ? 'presentacion' : undefined}
       ref={rootRef}
       data-film
       data-live={live ? '' : undefined}
@@ -113,7 +113,7 @@ export function Film({ chapter: ch }: { chapter: ChapterId }) {
             <div className="ch-sticky">
               <div data-win="-1 0.55 0.14" className="hero-copy">
                 <p className="hero-eyebrow">{DOCTOR.eyebrow}</p>
-                <h1 className="hero-title">{HERO.title}</h1>
+                <h2 className="hero-title">{HERO.title}</h2>
                 <p className="hero-lead">{HERO_INTRO}</p>
                 <div className="hero-cta">
                   <WhatsAppButton size="lg" variant="primary" className="hero-btn">

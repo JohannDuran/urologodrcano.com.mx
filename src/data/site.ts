@@ -49,6 +49,15 @@ function asset(file: string) {
 }
 
 export const IMAGES = {
+  /** Retrato del doctor (solo local): primera imagen de la portada. */
+  doctor: {
+    src: '/images/doctor/dr-vicente-cano.webp',
+    srcSm: '/images/doctor/dr-vicente-cano-sm.webp',
+    srcLg: '/images/doctor/dr-vicente-cano-lg.webp',
+    width: 960,
+    height: 1286,
+    alt: 'Dr. Vicente E. Cano Pérez, urólogo certificado en Mérida, con bata blanca',
+  },
   logo: asset('descarga__1_-removebg-preview.png'),
   hero: asset('urologo-en-merida.jpg'),
   laser: asset('urologos-en-merida-yucatan.jpg'),
