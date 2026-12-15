@@ -9,8 +9,8 @@ export function Home() {
     <main id="contenido">
       <DoctorHero />
       <Film chapter="hero" />
-      <Insurers />
       <Hub />
+      <Insurers />
     </main>
   )
 }
