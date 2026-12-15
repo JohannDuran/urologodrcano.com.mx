@@ -94,11 +94,11 @@ export const SURGERIES = {
   ],
   items: [
     {
-      title: 'Cirugía Láser',
+      title: 'Litotricia Láser',
       slug: 'litotricia-laser',
-      text: 'Realizamos cirugía láser para diferentes padecimientos, el más común es la urolitiasis o cálculos en la vía urinaria.',
+      text: 'Realizamos litotricia láser para diferentes padecimientos, el más común es la urolitiasis o cálculos en la vía urinaria.',
       image: IMAGES.laser,
-      alt: 'Cirugía láser urológica en Mérida, Yucatán',
+      alt: 'Litotricia láser urológica en Mérida, Yucatán',
     },
     {
       title: 'Cirugía Percutánea',

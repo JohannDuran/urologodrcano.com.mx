@@ -69,7 +69,7 @@ export const SECTIONS = [
   { path: '/cirugia', title: 'Cirugía de mínima invasión', blurb: 'Entra al riñón y mira cómo se trata un cálculo con láser.', kind: 'film' },
   { path: '/padecimientos', title: 'Padecimientos', blurb: 'Los problemas urológicos más frecuentes, explicados paso a paso.', kind: 'film' },
   { path: '/procedimientos', title: 'Procedimientos', blurb: 'Elige un procedimiento y mira qué parte del cuerpo interviene.', kind: 'film' },
-  { path: '/doctor', title: 'El doctor', blurb: 'Formación, certificaciones y filosofía de atención.', kind: 'info' },
+  { path: '/doctor', title: 'Dr. Vicente Cano ', blurb: 'Formación, certificaciones y filosofía de atención.', kind: 'info' },
   { path: '/testimonios', title: 'Testimonios', blurb: 'Lo que cuentan quienes ya se atendieron.', kind: 'info' },
   { path: '/contacto', title: 'Urgencias y ubicación', blurb: 'Atención 24/7, consultorios y cómo llegar.', kind: 'info' },
   { path: '/preguntas', title: 'Preguntas frecuentes', blurb: 'Respuestas claras a las dudas más comunes.', kind: 'info' },

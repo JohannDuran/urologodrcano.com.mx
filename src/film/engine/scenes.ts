@@ -223,7 +223,7 @@ export function buildInner() {
   group.add(head)
   group.add(new THREE.AmbientLight('#80402a', 0.5))
   const laserLight = new THREE.PointLight('#ffb070', 0, 9, 2)
-  laserLight.position.set(0.7, 0.6, STONE_Z + 1.3)
+  laserLight.position.set(0, -0.8, STONE_Z + 1.3)
   group.add(laserLight)
 
   // Láser: dos planos cruzados (siempre visibles desde cualquier ángulo)
@@ -235,14 +235,17 @@ export function buildInner() {
   const l2 = new THREE.Mesh(planeGeo, laserMat)
   l2.rotation.y = Math.PI / 2
   laser.add(l1, l2)
-  const laserDir = new THREE.Vector3(1.25, 0.95, 0.85).normalize()
+  // Entra desde abajo (las 6 en punto, vista desde el endoscopio)
+  const laserDir = new THREE.Vector3(0, -1.55, 0.85).normalize()
   laser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), laserDir)
-  laser.position.set(0.15, 0.1, STONE_Z + 0.4)
+  // Punta del láser cuando toca el cálculo; con el scroll se retrae a lo largo de laserDir
+  const LASER_TIP = new THREE.Vector3(0, -0.1, STONE_Z + 0.4)
+  laser.position.copy(LASER_TIP)
   group.add(laser)
 
   const glowMat = additive(glowVert, glowFrag, { uColor: { value: new THREE.Color('#ffb36a') }, uPower: { value: 0 } })
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), glowMat)
-  glow.position.set(0.1, 0.05, STONE_Z + 0.9)
+  glow.position.set(0, -0.08, STONE_Z + 0.9)
   group.add(glow)
 
   // Fragmentos del cálculo
@@ -267,6 +270,97 @@ export function buildInner() {
   })
   group.add(frags)
 
+  // Segundo cálculo (Cirugía Percutánea): más grande, llega desde el fondo,
+  // ondas de energía lo agrietan, estalla y los fragmentos se aspiran por la camisa.
+  const stone2Mat = anatomyMaterial(LOOKS.stone, { seed: 4.3 })
+  stone2Mat.transparent = false
+  stone2Mat.uniforms.uBreath.value = 0
+  ;(stone2Mat.uniforms.uHot.value as THREE.Color).set('#ff9a3c')
+  const STONE2_R = 0.6
+  const stone2 = new THREE.Mesh(stoneGeometry(STONE2_R, 5, 7), stone2Mat)
+  stone2.position.set(0, 0, STONE_Z)
+  stone2.visible = false
+  group.add(stone2)
+
+  // Acceso percutáneo: un orificio en la pared del riñón, la camisa (tubo) que sale de él
+  // y el láser que pasa por dentro del tubo hasta el cálculo.
+  const WALL_R = 1.7
+  const accessAng = -0.42 // cerca de las 4, visto desde el endoscopio
+  const ACCESS = new THREE.Vector3(Math.cos(accessAng) * WALL_R, Math.sin(accessAng) * WALL_R, STONE_Z - 0.15)
+  const wallNormal = new THREE.Vector3(-Math.cos(accessAng), -Math.sin(accessAng), 0)
+  const accessDir = new THREE.Vector3(0, 0, STONE_Z).sub(ACCESS).normalize()
+  const ACCESS_MAX = ACCESS.distanceTo(new THREE.Vector3(0, 0, STONE_Z)) - STONE2_R - 0.55
+
+  const hole = new THREE.Group()
+  const holeDark = new THREE.Mesh(
+    new THREE.CircleGeometry(0.2, 40),
+    new THREE.MeshBasicMaterial({ color: '#160404', side: THREE.DoubleSide }),
+  )
+  const holeRim = new THREE.Mesh(
+    new THREE.RingGeometry(0.18, 0.3, 40),
+    new THREE.MeshStandardMaterial({ color: '#8a2c24', roughness: 0.55, emissive: '#3a0a06', emissiveIntensity: 0.4, side: THREE.DoubleSide }),
+  )
+  holeRim.position.z = 0.006
+  holeDark.position.z = 0.012
+  hole.add(holeDark, holeRim)
+  hole.position.copy(ACCESS)
+  hole.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), wallNormal)
+  hole.scale.setScalar(0)
+  hole.visible = false
+  group.add(hole)
+
+  const tubeGeo = new THREE.CylinderGeometry(0.11, 0.11, 1, 28, 1, true)
+  tubeGeo.translate(0, 0.5, 0)
+  const tube = new THREE.Mesh(
+    tubeGeo,
+    new THREE.MeshStandardMaterial({ color: '#c3ccd2', metalness: 0.85, roughness: 0.28, side: THREE.DoubleSide }),
+  )
+  const tubeLip = new THREE.Mesh(
+    new THREE.TorusGeometry(0.11, 0.022, 10, 28),
+    new THREE.MeshStandardMaterial({ color: '#e6ecef', metalness: 0.9, roughness: 0.2 }),
+  )
+  tubeLip.rotation.x = Math.PI / 2
+  tube.add(tubeLip)
+  tube.position.copy(ACCESS)
+  tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), accessDir)
+  tube.visible = false
+  group.add(tube)
+
+  const laser2Mat = additive(laserVert, laserFrag, { uTime: { value: 0 }, uPower: { value: 0 } })
+  const laser2Geo = new THREE.PlaneGeometry(0.15, 1)
+  laser2Geo.translate(0, 0.5, 0)
+  const laser2 = new THREE.Group()
+  const b1 = new THREE.Mesh(laser2Geo, laser2Mat)
+  const b2 = new THREE.Mesh(laser2Geo, laser2Mat)
+  b2.rotation.y = Math.PI / 2
+  laser2.add(b1, b2)
+  laser2.quaternion.copy(tube.quaternion)
+  laser2.visible = false
+  group.add(laser2)
+
+  const pulseLight = new THREE.PointLight('#ffb070', 0, 9, 2)
+  group.add(pulseLight)
+
+  const frag2Mat = new THREE.MeshStandardMaterial({
+    color: '#d6bb85',
+    roughness: 0.65,
+    flatShading: true,
+    emissive: '#1f5f78',
+    emissiveIntensity: 0.35,
+  })
+  const frags2 = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.085, 0), frag2Mat, FRAGMENTS + 14)
+  frags2.frustumCulled = false
+  frags2.visible = false
+  const frag2Data = Array.from({ length: FRAGMENTS + 14 }, () => ({
+    dir: new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 1.2 - 0.4).normalize(),
+    speed: 0.6 + Math.random() * 1.2,
+    spin: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8),
+    size: 0.5 + Math.random() * 1.4,
+    swirl: 3 + Math.random() * 4,
+    delay: Math.random() * 0.25,
+  }))
+  group.add(frags2)
+
   // Partículas en suspensión (sedimento en el líquido de irrigación)
   const dust = makeDust(260, 3.2, 34, '#ffd9c8')
   dust.mat.uniforms.uOpacity.value = 0.45
@@ -280,14 +374,211 @@ export function buildInner() {
     stone,
     stoneMat,
     STONE_Z,
+    laser,
+    laserDir,
+    LASER_TIP,
     laserMat,
     laserLight,
     glow,
     glowMat,
     frags,
     fragData,
+    stone2,
+    stone2Mat,
+    STONE2_R,
+    ACCESS,
+    accessDir,
+    ACCESS_MAX,
+    hole,
+    tube,
+    laser2,
+    laser2Mat,
+    pulseLight,
+    frags2,
+    frag2Data,
     dust,
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Laparoscopía: la cámara entra por un trocar a la cavidad abdominal   */
+/* ------------------------------------------------------------------ */
+
+export type Lap = ReturnType<typeof buildLap>
+
+const LAP_LOOKS = {
+  wall: {
+    colorA: '#8e3a33',
+    colorB: '#c66a5c',
+    vein: '#6a1a1e',
+    veins: 0.4,
+    freq: 2,
+    bump: 0.06,
+    lobe: 0.08,
+    roughness: 0.4,
+    clearcoat: 0.7,
+    sss: '#c23a30',
+    sssPower: 2,
+  },
+  liver: {
+    colorA: '#3e0f0d',
+    colorB: '#74261c',
+    vein: '#2a0608',
+    veins: 0.25,
+    freq: 5,
+    bump: 0.02,
+    lobe: 0.04,
+    roughness: 0.25,
+    clearcoat: 0.95,
+    sss: '#8a1f1a',
+    sssPower: 2.6,
+  },
+  bowel: {
+    colorA: '#b8655b',
+    colorB: '#e3a092',
+    vein: '#9a2c34',
+    veins: 0.8,
+    freq: 8,
+    bump: 0.04,
+    lobe: 0.03,
+    roughness: 0.3,
+    clearcoat: 0.9,
+    sss: '#d0574a',
+    sssPower: 1.8,
+  },
+  fat: {
+    colorA: '#a8782a',
+    colorB: '#d6ae58',
+    vein: '#b0442e',
+    veins: 0.35,
+    freq: 6,
+    bump: 0.08,
+    lobe: 0.1,
+    roughness: 0.38,
+    clearcoat: 0.7,
+    sss: '#e0a040',
+    sssPower: 1.6,
+  },
+}
+
+/** Esfera deformada con ruido suave (órganos y grasa con forma orgánica). */
+function blob(sx: number, sy: number, sz: number, seed: number, amp = 0.12, seg = 48) {
+  const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75))
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    const z = p.getZ(i)
+    const n = Math.sin(x * 2.3 + seed) * Math.cos(y * 2.9 + seed * 1.7) * Math.sin(z * 2.1 + seed * 0.6)
+    const k = 1 + n * amp
+    p.setXYZ(i, x * sx * k, y * sy * k, z * sz * k)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+export function buildLap() {
+  const group = new THREE.Group()
+  const mats: AnatomyMaterial[] = []
+  const mat = (look: typeof LAP_LOOKS.wall, seed: number) => {
+    const m = anatomyMaterial(look, { seed })
+    m.transparent = false
+    mats.push(m)
+    return m
+  }
+
+  // Luz del laparoscopio (va con la cámara) y un poco de ambiente rojizo
+  const scopeLight = new THREE.PointLight('#fff2e4', 70, 22, 1.6)
+  group.add(scopeLight)
+  group.add(new THREE.AmbientLight('#5a2018', 0.55))
+  const fill = new THREE.DirectionalLight('#ffd9c4', 0.5)
+  fill.position.set(-2, 3, 4)
+  group.add(fill)
+
+  // Pared de la cavidad (peritoneo), vista por dentro
+  const wallMat = mat(LAP_LOOKS.wall, 2.2)
+  wallMat.side = THREE.BackSide
+  const wall = new THREE.Mesh(blob(7, 4.6, 7.4, 1.1, 0.06, 64), wallMat)
+  wall.position.set(0, 0.2, -1)
+  group.add(wall)
+
+  // Hígado: arriba a la derecha, grande, liso y brillante
+  const liver = new THREE.Mesh(blob(2.9, 1.05, 2.1, 3.3, 0.1, 64), mat(LAP_LOOKS.liver, 4.1))
+  liver.position.set(2.4, 2.35, -2.4)
+  liver.rotation.set(0.15, -0.35, -0.32)
+  group.add(liver)
+
+  // Riñón (con su grasa perirrenal) al fondo, en el centro
+  const kidney = new THREE.Mesh(kidneyGeometry(), mat(LOOKS.kidney as typeof LAP_LOOKS.wall, 5.7))
+  kidney.scale.setScalar(1.45)
+  kidney.position.set(0.35, -0.35, -3.6)
+  kidney.rotation.set(0.25, 0.5, -0.15)
+  group.add(kidney)
+  const fatMat = mat(LAP_LOOKS.fat, 6.3)
+  ;[
+    [-0.9, -0.9, -3.4, 0.8, 0.55, 0.6, 1],
+    [1.5, -1.0, -3.3, 0.75, 0.5, 0.6, 2],
+    [0.4, 0.75, -3.9, 0.9, 0.45, 0.6, 3],
+    [1.4, 0.4, -4.1, 0.6, 0.45, 0.5, 4],
+    [-0.5, 0.3, -4.2, 0.7, 0.5, 0.5, 5],
+  ].forEach(([x, y, z, sx, sy, sz, s]) => {
+    const f = new THREE.Mesh(blob(sx, sy, sz, s * 1.9, 0.2, 32), fatMat)
+    f.position.set(x, y, z)
+    group.add(f)
+  })
+  // Vasos renales saliendo del hilio
+  const vessel = new THREE.Mesh(
+    tube([[0.0, -0.3, -3.2], [-0.6, -0.15, -3.0], [-1.3, 0.05, -3.2], [-2.2, 0.2, -3.6]], 0.15, 40, 12),
+    mat(LOOKS.vessel as typeof LAP_LOOKS.wall, 7.2),
+  )
+  group.add(vessel)
+
+  // Asas de intestino: abajo a la izquierda, se enciman
+  const bowelMat = mat(LAP_LOOKS.bowel, 8.4)
+  const loops: [number, number, number][][] = [
+    [[-4.2, -1.2, -1.2], [-3.2, -1.9, -0.4], [-2.2, -1.4, -0.9], [-1.4, -2.0, -0.2], [-0.4, -2.3, -0.8], [0.6, -2.5, -0.1]],
+    [[-4.0, -0.2, -2.6], [-3.0, -0.8, -1.8], [-2.0, -0.4, -2.4], [-1.2, -1.1, -1.7], [-1.9, -1.7, -1.1], [-3.0, -2.4, -1.6]],
+    [[-3.6, -2.6, 0.6], [-2.6, -2.0, 1.0], [-1.6, -2.7, 0.7], [-0.6, -2.2, 1.1], [0.4, -2.8, 0.8]],
+    [[-1.0, -2.6, -2.4], [-0.2, -1.8, -2.0], [0.8, -2.2, -1.6], [1.8, -1.7, -1.9], [2.6, -2.4, -1.2]],
+  ]
+  loops.forEach((pts) => group.add(new THREE.Mesh(tube(pts, 0.36, 90, 18), bowelMat)))
+  // Epiplón: grasa sobre el intestino
+  ;[
+    [-2.6, -1.0, -2.0, 0.6],
+  ].forEach(([x, y, z, r], i) => {
+    const f = new THREE.Mesh(blob(r * 1.4, r, r, 9 + i, 0.25, 28), fatMat)
+    f.position.set(x, y, z)
+    group.add(f)
+  })
+
+  // Trocar: tubo metálico que atraviesa la pared; la cámara entra por aquí
+  const steel = new THREE.MeshStandardMaterial({ color: '#9aa4ab', metalness: 0.9, roughness: 0.32, side: THREE.DoubleSide })
+  const trocarGeo = new THREE.CylinderGeometry(0.55, 0.55, 4, 40, 1, true)
+  trocarGeo.rotateX(Math.PI / 2)
+  const trocar = new THREE.Mesh(trocarGeo, steel)
+  trocar.position.set(0, 0.2, 7.6)
+  group.add(trocar)
+  const trocarLip = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 12, 40), steel)
+  trocarLip.position.set(0, 0.2, 5.6)
+  group.add(trocarLip)
+
+  // Pinza laparoscópica que entra desde la derecha
+  const grasper = new THREE.Group()
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 7, 20), new THREE.MeshStandardMaterial({ color: '#2b2f33', metalness: 0.6, roughness: 0.4 }))
+  shaft.position.y = 3.5
+  const jawMat = new THREE.MeshStandardMaterial({ color: '#c9d0d5', metalness: 0.95, roughness: 0.22 })
+  const jawGeo = new THREE.BoxGeometry(0.05, 0.42, 0.09)
+  jawGeo.translate(0, -0.21, 0)
+  const jawA = new THREE.Mesh(jawGeo, jawMat)
+  const jawB = new THREE.Mesh(jawGeo, jawMat)
+  grasper.add(shaft, jawA, jawB)
+  const grasperDir = new THREE.Vector3(-0.55, 0.35, -0.75).normalize()
+  grasper.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), grasperDir.clone().negate())
+  const GRASPER_TIP = new THREE.Vector3(1.0, -0.55, -2.55)
+  grasper.position.copy(GRASPER_TIP)
+  group.add(grasper)
+
+  return { group, mats, scopeLight, trocar, grasper, grasperDir, GRASPER_TIP, jawA, jawB }
 }
 
 /* ------------------------------------------------------------------ */

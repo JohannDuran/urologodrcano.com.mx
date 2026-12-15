@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { registerLenis } from '@/lib/scroll'
 import { CHAPTERS, type ChapterId, type PartId } from '../data'
-import { buildInner, buildOuter, buildSystem } from './scenes'
+import { buildInner, buildLap, buildOuter, buildSystem } from './scenes'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -115,14 +115,18 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
   const outer = buildOuter()
   const inner = buildInner()
   const system = buildSystem()
-  scene.add(outer.group, inner.group, system.group)
+  const lap = buildLap()
+  scene.add(outer.group, inner.group, lap.group, system.group)
   inner.group.visible = false
+  lap.group.visible = false
   system.group.visible = false
 
   const timeMats: { uniforms: Record<string, THREE.IUniform> }[] = [
     ...outer.mats,
     inner.tunnelMat,
     inner.laserMat,
+    inner.laser2Mat,
+    ...lap.mats,
     outer.dust.mat,
     inner.dust.mat,
     system.dust.mat,
@@ -298,24 +302,27 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
     // Cada página muestra un solo capítulo: la fase es fija
     const phase = PHASE[hooks.chapter]
 
-    if (phase === 'cirugia') key = c < 0.24 ? 'outer' : c < 0.94 ? 'inner' : 'system'
+    if (phase === 'cirugia') key = c < 0.24 ? 'outer' : c < 0.75 ? 'inner' : c < 0.94 ? 'lap' : 'system'
     else if (phase === 'build' || phase === 'selector') key = 'system'
 
     /* Visibilidad de escenas + portal oscuro */
     outer.group.visible = key === 'outer'
     inner.group.visible = key === 'inner'
+    lap.group.visible = key === 'lap'
     system.group.visible = key === 'system'
     if (key !== sceneKey) {
       sceneKey = key
       snap = true // al cambiar de escena la cámara salta (todo está oscuro)
     }
-    const dark = phase === 'cirugia' ? Math.max(smooth(0.1, 0.235, c) * (1 - smooth(0.245, 0.3, c)), smooth(0.86, 0.935, c) * (1 - smooth(0.945, 1, c))) : 0
+    const dark = phase === 'cirugia' ? Math.max(smooth(0.1, 0.235, c) * (1 - smooth(0.245, 0.3, c)), smooth(0.725, 0.748, c) * (1 - smooth(0.752, 0.775, c)), smooth(0.9, 0.937, c) * (1 - smooth(0.945, 1, c))) : 0
     if (iris) {
-      const hole = lerp(92, -16, dark)
+      // En laparoscopía la imagen se ve redonda, como en el monitor del laparoscopio
+      const scope = key === 'lap' ? 66 : 92
+      const hole = lerp(scope, -16, dark)
       if (Math.abs(hole - irisHole) > 0.25) {
         irisHole = hole
         iris.style.setProperty('--hole', hole.toFixed(2))
-        iris.style.visibility = dark < 0.004 ? 'hidden' : 'visible'
+        iris.style.visibility = hole > 91.9 ? 'hidden' : 'visible'
       }
     }
 
@@ -371,8 +378,9 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
     } else if (key === 'inner') {
       // Cámara dentro del riñón: avanza por el túnel hasta el cálculo
       const z = curve(c, [
-        [0.24, 12],
-        [0.58, -2],
+        [0.24, 1.5],
+        [0.3, -1],
+        [0.45, -2],
         [0.78, -2],
         [0.94, -9],
       ])
@@ -380,25 +388,31 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
       inner.head.position.set(cur.px, cur.py + 0.05, cur.pz - 0.2)
       setTarget([sway + hover * 0.2, Math.cos(t * 0.4) * 0.07 - hoverY * 0.12, z], [0, 0, z - 6], 52, portrait ? 0 : 0.16, portrait ? 0.07 : 0)
 
-      // Piedra y láser
-      const power = smooth(0.4, 0.47, c) * (1 - smooth(0.7, 0.76, c))
-      const f = clamp01((c - 0.47) / 0.28)
-      const shake = power * (1 - smooth(0.5, 0.56, f)) * 0.045
-      const gone = smooth(0.48, 0.56, f)
+      // Piedra y láser, atados al texto "Litotricia Láser" (visible de c 0.30 a 0.52):
+      // el láser aparece, avanza (o retrocede) con el scroll hasta tocar el cálculo,
+      // lo calienta y el cálculo se rompe justo antes de que entre "Cirugía Percutánea".
+      const power = smooth(0.29, 0.31, c) * (1 - smooth(0.505, 0.525, c))
+      const reach = smooth(0.3, 0.45, c)
+      const contact = smooth(0.43, 0.45, c)
+      const f = clamp01((c - 0.45) / 0.07)
+      const shake = power * contact * smooth(0, 0.4, f) * 0.05
+      const gone = smooth(0.8, 1, f)
       inner.stone.visible = gone < 0.999
       inner.stone.position.set(Math.sin(t * 61) * shake, Math.cos(t * 53) * shake, inner.STONE_Z)
       inner.stone.rotation.y = t * 0.25
       inner.stone.rotation.x = 0.4 + t * 0.12
-      inner.stone.scale.setScalar(lerp(1, 0.55, smooth(0.2, 0.5, f)) * (1 - gone))
+      inner.stone.scale.setScalar(lerp(1, 0.8, smooth(0.2, 0.8, f)) * (1 - gone))
+      inner.laser.position.copy(inner.LASER_TIP).addScaledVector(inner.laserDir, (1 - reach) * 1.1)
+      inner.laserLight.position.copy(inner.laser.position).addScaledVector(inner.laserDir, 0.9)
       inner.laserMat.uniforms.uPower.value = power
-      inner.glowMat.uniforms.uPower.value = power * (0.8 + 0.2 * Math.sin(t * 40))
-      inner.laserLight.intensity = power * 60
+      inner.glowMat.uniforms.uPower.value = power * contact * (0.8 + 0.2 * Math.sin(t * 40))
+      inner.laserLight.intensity = power * (20 + 40 * contact)
       inner.glow.quaternion.copy(camera.quaternion)
-      inner.stoneMat.uniforms.uGlow.value = power * 0.9
+      inner.stoneMat.uniforms.uGlow.value = power * contact * (0.5 + 0.4 * f)
       inner.tunnelMat.uniforms.uRelief.value = smooth(0.72, 0.9, c)
 
       // Fragmentos
-      const fp = clamp01((c - 0.52) / 0.38)
+      const fp = clamp01((c - 0.505) / 0.2)
       inner.frags.visible = fp > 0
       if (fp > 0) {
         const m = new THREE.Matrix4()
@@ -420,6 +434,100 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
         }
         inner.frags.instanceMatrix.needsUpdate = true
       }
+
+      // Cirugía Percutánea (texto de c 0.52 a 0.74): llega un cálculo nuevo, se abre un orificio
+      // en la pared, sale la camisa (tubo), el láser pasa por dentro del tubo y rompe el cálculo;
+      // los fragmentos se aspiran por la misma camisa, que al final se retira.
+      const g = clamp01((c - 0.52) / 0.22)
+      const arrive = smooth(0.0, 0.25, g)
+      const open = smooth(0.12, 0.26, g) * (1 - smooth(0.96, 1, g))
+      const extend = smooth(0.24, 0.42, g) * (1 - smooth(0.9, 0.99, g))
+      const pulse2 = smooth(0.42, 0.47, g) * (1 - smooth(0.72, 0.76, g))
+      const crack = smooth(0.47, 0.74, g)
+      const burst2 = smooth(0.72, 0.78, g)
+      const s2 = inner.stone2
+      s2.visible = g > 0.001 && burst2 < 0.999
+      const sh2 = pulse2 * crack * 0.07
+      s2.position.set(Math.sin(t * 57) * sh2, Math.cos(t * 49) * sh2, lerp(inner.STONE_Z - 9, inner.STONE_Z, arrive))
+      s2.rotation.y = t * 0.2 + (1 - arrive) * 4
+      s2.rotation.x = 0.2 + t * 0.1 + (1 - arrive) * 2
+      s2.scale.setScalar(smooth(0, 0.6, arrive) * (1 - burst2) * (1 + 0.04 * pulse2 * Math.sin(t * 30)))
+      inner.stone2Mat.uniforms.uGlow.value = pulse2 * (0.3 + 0.7 * crack)
+
+      inner.hole.visible = open > 0.001
+      inner.hole.scale.setScalar(open)
+      const tubeLen = Math.max(0.001, extend * inner.ACCESS_MAX)
+      inner.tube.visible = extend > 0.001
+      inner.tube.scale.set(1, tubeLen, 1)
+      inner.tube.children[0].scale.set(1, 1 / tubeLen, 1) // el borde del tubo no se estira
+      inner.tube.children[0].position.y = 1
+      const tip = new THREE.Vector3().copy(inner.ACCESS).addScaledVector(inner.accessDir, tubeLen)
+      const beamLen = Math.max(0.001, inner.ACCESS_MAX + 0.55 - tubeLen + 0.12)
+      inner.laser2.visible = pulse2 > 0.001
+      inner.laser2.position.copy(tip)
+      inner.laser2.scale.set(1, beamLen, 1)
+      inner.laser2Mat.uniforms.uPower.value = pulse2
+      inner.pulseLight.position.copy(tip).addScaledVector(inner.accessDir, beamLen * 0.6)
+      inner.pulseLight.intensity = pulse2 * 45 * (0.85 + 0.15 * Math.sin(t * 40))
+
+      const fp2 = clamp01((g - 0.72) / 0.28)
+      inner.frags2.visible = fp2 > 0
+      if (fp2 > 0) {
+        const m = new THREE.Matrix4()
+        const q = new THREE.Quaternion()
+        const e = new THREE.Euler()
+        const s = new THREE.Vector3()
+        const pos = new THREE.Vector3()
+        const blast = 1 - Math.pow(1 - Math.min(1, fp2 / 0.3), 3)
+        for (let i = 0; i < inner.frag2Data.length; i++) {
+          const d = inner.frag2Data[i]
+          // Aspiración: después del estallido cada fragmento gira y se va hacia abajo, a la camisa
+          const suck = smooth(0.3 + d.delay, 0.85 + d.delay * 0.6, fp2)
+          pos.copy(d.dir).multiplyScalar(blast * d.speed * 1.5)
+          const ang = suck * d.swirl
+          const rx = pos.x * Math.cos(ang) - pos.y * Math.sin(ang)
+          const ry = pos.x * Math.sin(ang) + pos.y * Math.cos(ang)
+          // ...y entran por la boca de la camisa
+          pos.set(lerp(rx, tip.x, suck), lerp(ry, tip.y, suck), lerp(inner.STONE_Z + pos.z, tip.z, suck))
+          e.set(d.spin.x * fp2, d.spin.y * fp2, d.spin.z * fp2)
+          q.setFromEuler(e)
+          s.setScalar(d.size * (1 - suck))
+          m.compose(pos, q, s)
+          inner.frags2.setMatrixAt(i, m)
+        }
+        inner.frags2.instanceMatrix.needsUpdate = true
+      }
+    } else if (key === 'lap') {
+      // Laparoscopía (texto de c 0.74 a 0.94): la cámara cruza el trocar, entra a la cavidad
+      // y recorre hígado → riñón → intestino, como en el monitor del quirófano.
+      const l = clamp01((c - 0.75) / 0.19)
+      const K: [number, number, number, number, number, number, number][] = [
+        // l,    px,   py,   pz,    lx,   ly,   lz
+        [0.0, 0, 0.2, 9.2, 0, 0.1, 0],
+        [0.2, 0, 0.2, 4.6, 0.2, -0.1, -2.5],
+        [0.4, 0.5, 0.5, 2.6, 2.2, 1.7, -2.4],
+        [0.65, 0.4, 0.15, 0.9, 0.35, -0.35, -3.6],
+        [0.85, -0.6, 0.6, 2.6, -1.9, -1.7, -1.0],
+        [1.0, 0, 0.4, 3.2, 0, -0.4, -2.6],
+      ]
+      const at = (j: number) => curve(l, K.map((k) => [k[0], k[j]] as [number, number]))
+      const bob = Math.sin(t * 0.9) * 0.04
+      setTarget(
+        [at(1) + hover * 0.25, at(2) + bob - hoverY * 0.15, at(3)],
+        [at(4), at(5), at(6)],
+        portrait ? 64 : 58,
+        portrait ? 0 : 0.14,
+        portrait ? 0.06 : 0,
+      )
+      lap.scopeLight.position.set(cur.px, cur.py, cur.pz)
+
+      // La pinza se asoma cuando la cámara mira el riñón y abre/cierra las mandíbulas
+      const reachG = smooth(0.48, 0.62, l) * (1 - smooth(0.88, 0.98, l))
+      lap.grasper.visible = reachG > 0.001
+      lap.grasper.position.copy(lap.GRASPER_TIP).addScaledVector(lap.grasperDir, -(1 - reachG) * 3)
+      const jaw = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2.2))
+      lap.jawA.rotation.z = jaw
+      lap.jawB.rotation.z = -jaw
     } else {
       // Sistema urinario: se construye de abajo hacia arriba y luego se explora
       const building = phase === 'build'
