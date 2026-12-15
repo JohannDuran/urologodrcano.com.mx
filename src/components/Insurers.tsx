@@ -1,7 +1,7 @@
 import { ArrowUpRight, BadgeCheck, ClipboardCheck, Clock, ShieldCheck, Stethoscope } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useConsulta } from '@/components/ConsultaProvider'
-import { INSURERS } from '@/data/site'
+import { INSURERS, whatsappLink } from '@/data/site'
 
 const PERK_ICONS = [Stethoscope, ClipboardCheck, Clock]
 
@@ -11,7 +11,7 @@ const PERK_ICONS = [Stethoscope, ClipboardCheck, Clock]
  * y una fila de beneficios.
  */
 export function Insurers() {
-  const { open } = useConsulta()
+  const consulta = useConsulta()
   return (
     <section id="aseguradoras" aria-labelledby="aseguradoras-titulo" className="ins">
       <div aria-hidden className="ins-bg" />
@@ -43,13 +43,21 @@ export function Insurers() {
             </li>
           ))}
           <li className="ins-tile ins-tile-cta" style={{ '--i': INSURERS.items.length } as CSSProperties}>
-            <button type="button" className="ins-cta" onClick={() => open()}>
-              <span className="ins-cta-kicker">¿No ves la tuya?</span>
-              <span className="ins-cta-title">Pregunta por tu seguro</span>
-              <span className="ins-cta-go" aria-hidden>
-                <ArrowUpRight className="size-5" />
-              </span>
-            </button>
+            {consulta ? (
+              <button type="button" className="ins-cta" aria-haspopup="dialog" onClick={consulta.open}>
+                <CtaContent />
+              </button>
+            ) : (
+              // Fuera del proveedor del formulario: abre WhatsApp directo
+              <a
+                className="ins-cta"
+                href={whatsappLink('Hola Dr. Cano, quiero saber si trabajan con mi aseguradora.')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <CtaContent />
+              </a>
+            )}
           </li>
         </ul>
 
@@ -71,5 +79,17 @@ export function Insurers() {
         </ul>
       </div>
     </section>
+  )
+}
+
+function CtaContent() {
+  return (
+    <>
+      <span className="ins-cta-kicker">¿No ves la tuya?</span>
+      <span className="ins-cta-title">Pregunta por tu seguro</span>
+      <span className="ins-cta-go" aria-hidden>
+        <ArrowUpRight className="size-5" />
+      </span>
+    </>
   )
 }
