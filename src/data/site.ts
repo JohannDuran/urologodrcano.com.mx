@@ -185,6 +185,30 @@ export const URGENT = {
   cta: 'Agendar una Cita',
 }
 
+/** Aseguradoras con las que trabaja el doctor (gastos médicos mayores). */
+export const INSURERS = {
+  eyebrow: 'Seguros de gastos médicos',
+  title: 'Trabajamos con',
+  titleAccent: 'tu aseguradora',
+  lead: 'Te atendemos con tu póliza de gastos médicos mayores y te ayudamos con los trámites de tu cirugía.',
+  perks: [
+    { title: 'Consulta y cirugía', text: 'Atención con tu póliza de gastos médicos mayores.' },
+    { title: 'Te orientamos', text: 'Te acompañamos con los trámites ante tu aseguradora.' },
+    { title: 'Urgencias 24/7', text: 'Estamos para servirte, en cualquier momento.' },
+  ],
+  /** Logo en public/images/insurers y colores de marca [principal, acento]. */
+  items: [
+    { name: 'GNP Seguros', logo: '/images/insurers/gnp.svg', colors: ['#FC6C25', '#002E71'] },
+    { name: 'AXA Seguros', logo: '/images/insurers/axa.svg', colors: ['#00008F', '#FF1721'] },
+    { name: 'MetLife', logo: '/images/insurers/metlife.svg', colors: ['#1563A9', '#99D538'] },
+    { name: 'Seguros Monterrey New York Life', short: 'Seguros Monterrey', logo: '/images/insurers/seguros-monterrey.png', colors: ['#00447C', '#7FB2DE'] },
+    { name: 'Allianz', logo: '/images/insurers/allianz.svg', colors: ['#002F87', '#5AA0DC'] },
+    { name: 'Mapfre', logo: '/images/insurers/mapfre.svg', colors: ['#BE002F', '#F0647D'] },
+    { name: 'Bx+ Ve por Más', short: 'Bx+', logo: '/images/insurers/bx-mas.svg', colors: ['#949699', '#BFCD26'] },
+  ],
+  note: '¿Tu aseguradora no aparece? Escríbenos y lo revisamos contigo.',
+}
+
 export const LOCATION = {
   title: 'Dónde encontrarnos',
   ratingName: 'Dr. Vicente E. Cano Pérez, Urólogo Certificado',
