@@ -188,8 +188,14 @@ export const URGENT = {
 /** Aseguradoras con las que trabaja el doctor (gastos médicos mayores). */
 export const INSURERS = {
   eyebrow: 'Seguros de gastos médicos',
-  title: 'Trabajamos con tu aseguradora',
+  title: 'Trabajamos con',
+  titleAccent: 'tu aseguradora',
   lead: 'Te atendemos con tu póliza de gastos médicos mayores y te ayudamos con los trámites de tu cirugía.',
+  perks: [
+    { title: 'Consulta y cirugía', text: 'Atención con tu póliza de gastos médicos mayores.' },
+    { title: 'Te orientamos', text: 'Te acompañamos con los trámites ante tu aseguradora.' },
+    { title: 'Urgencias 24/7', text: 'Estamos para servirte, en cualquier momento.' },
+  ],
   /** Logo en public/images/insurers y colores de marca [principal, acento]. */
   items: [
     { name: 'GNP Seguros', logo: '/images/insurers/gnp.svg', colors: ['#FC6C25', '#002E71'] },
