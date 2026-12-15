@@ -1,120 +1,181 @@
-import { motion, useReducedMotion } from 'motion/react'
-import { BadgeCheck, Star } from 'lucide-react'
+import { Link } from 'react-router'
+import { ArrowRight, BadgeCheck, ShieldCheck, Star } from 'lucide-react'
 import { DOCTOR, HERO, IMAGES, LOCATION } from '@/data/site'
+import { useLive } from '@/lib/live'
 import { Img } from '@/components/ui/Img'
 import { BorderBeam } from '@/components/ui/BorderBeam'
 import { WhatsAppButton } from '@/components/ui/Button'
-import { Reveal } from '@/components/ui/Reveal'
+import { Wave } from '@/components/ui/Wave'
+
+/** Cada palabra sube desde una máscara; las marcadas con `flow` llevan el degradado que fluye. */
+const HEADLINE = [
+  { w: 'Clínica' },
+  { w: 'de' },
+  { w: 'Urología', flow: true },
+  { w: 'Avanzada', flow: true },
+  { w: 'en' },
+  { w: 'Mérida' },
+]
 
 export function Hero() {
-  const reduce = useReducedMotion()
-  const fade = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 22 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-        }
+  const live = useLive<HTMLElement>()
 
   return (
-    <section id="inicio" className="relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-36">
-      {/* Fondo: gradiente + orbes difusos */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-white via-brand-50/60 to-surface" />
-      <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full bg-brand-300/40 blur-3xl" />
-      <div aria-hidden className="absolute -left-32 top-1/2 -z-10 size-[26rem] rounded-full bg-indigo-300/30 blur-3xl" />
+    <section
+      id="inicio"
+      ref={live}
+      data-live
+      data-spot
+      data-parallax
+      className="relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-36"
+    >
+      {/* Fondo en capas: degradado + aurora + puntos + luz del cursor */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-white via-brand-50/70 to-surface" />
+      <div aria-hidden className="aurora -z-10">
+        <i className="-right-[10vw] -top-[12vh] size-[min(60rem,95vw)] bg-[radial-gradient(closest-side,rgb(206_140_244/0.55),transparent)]" />
+        <i className="-left-[18vw] top-[30%] size-[min(48rem,85vw)] bg-[radial-gradient(closest-side,rgb(129_140_248/0.38),transparent)]" />
+        <i className="bottom-[-18vh] left-[28%] size-[min(40rem,80vw)] bg-[radial-gradient(closest-side,rgb(181_90_238/0.3),transparent)]" />
+      </div>
+      <div aria-hidden className="hero-dots -z-10" />
+      <div aria-hidden className="hero-light -z-10" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-28">
         <div>
-          <motion.p
-            {...fade(0)}
-            className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 font-display text-[11px] font-medium uppercase tracking-[0.14em] text-brand-700 ring-1 ring-brand-200 backdrop-blur sm:text-xs"
-          >
+          <p className="reveal is-in mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 font-display text-xs font-medium text-brand-700 ring-1 ring-brand-200 backdrop-blur sm:text-sm">
             <BadgeCheck className="size-4 text-brand-500" aria-hidden />
             {DOCTOR.eyebrow}
-          </motion.p>
+          </p>
 
-          <motion.h1
-            {...fade(0.08)}
-            className="font-display text-[2.35rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]"
-          >
-            Clínica de{' '}
-            <span className="bg-gradient-to-r from-brand-600 via-brand-500 to-indigo-500 bg-clip-text text-transparent">
-              Urología Avanzada
-            </span>{' '}
-            en Mérida
-          </motion.h1>
+          <h1 className="font-display text-[2.35rem] font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+            {HEADLINE.map(({ w, flow }, i) => (
+              <span key={w}>
+                <span className="word" style={{ '--i': i } as React.CSSProperties}>
+                  <span className={flow ? 'text-flow' : undefined}>{w}</span>
+                </span>{' '}
+              </span>
+            ))}
+          </h1>
 
-          <motion.p {...fade(0.16)} className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
+          <p className="reveal is-in mt-6 max-w-xl text-base leading-relaxed text-ink-soft [--d:0.55s] sm:text-lg">
             {HERO.intro}
-          </motion.p>
+          </p>
 
-          <motion.ol {...fade(0.24)} className="mt-6 space-y-3">
+          <ol className="mt-6 space-y-3">
             {HERO.pillars.map((item, i) => (
-              <li key={item} className="flex items-start gap-3.5">
+              <li
+                key={item}
+                className="reveal is-in flex items-start gap-3.5"
+                style={{ '--d': `${0.7 + i * 0.12}s`, '--y': '14px' } as React.CSSProperties}
+              >
                 <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-500 font-display text-sm font-semibold text-white shadow-glow">
                   {i + 1}
                 </span>
                 <span className="text-[15px] leading-relaxed text-ink sm:text-base">{item}</span>
               </li>
             ))}
-          </motion.ol>
+          </ol>
 
-          <motion.div {...fade(0.32)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div
+            className="reveal is-in mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+            style={{ '--d': '1.1s' } as React.CSSProperties}
+          >
             <WhatsAppButton size="lg" className="w-full sm:w-auto">
               {HERO.cta}
             </WhatsAppButton>
-            <div className="flex items-center gap-2.5 px-1 text-sm text-ink-soft">
-              <span className="flex" aria-hidden>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="size-4 fill-amber-400 text-amber-400" />
-                ))}
-              </span>
-              <span>
-                <strong className="font-semibold text-ink">{LOCATION.rating}</strong> en Google · {LOCATION.reviews} reseñas
-              </span>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Imagen principal */}
-        <motion.div
-          {...(reduce
-            ? {}
-            : {
-                initial: { opacity: 0, scale: 0.94 },
-                animate: { opacity: 1, scale: 1 },
-                transition: { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] as const },
-              })}
-          className="relative mx-auto w-full max-w-xl lg:max-w-none"
-        >
-          <div className="relative overflow-hidden rounded-[2rem] bg-brand-900 shadow-soft ring-1 ring-brand-200/60">
-            <Img
-              src={IMAGES.hero.src}
-              fallback={IMAGES.hero.fallback}
-              alt="Cirugía urológica de mínima invasión en Mérida"
-              loading="eager"
-              fetchPriority="high"
-              width={1000}
-              height={668}
-              className="aspect-[4/3] w-full object-cover sm:aspect-[3/2]"
-            />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-950/50 via-transparent to-transparent" />
-            <BorderBeam />
+            <Link
+              to="/procedimientos"
+              className="group inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 font-display text-base font-medium text-brand-700 ring-1 ring-brand-200 backdrop-blur transition hover:bg-white hover:ring-brand-400"
+            >
+              Ver procedimientos
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
           </div>
 
-          <div className="absolute -bottom-5 left-4 right-4 flex flex-col gap-2 sm:left-auto sm:right-6 sm:w-72">
-            <Reveal delay={0.5} y={12}>
-              <div className="animate-float rounded-2xl bg-white p-4 shadow-soft ring-1 ring-brand-100">
-                <p className="font-display text-xs font-medium uppercase tracking-wider text-brand-600">Certificación</p>
-                <p className="mt-1 text-sm leading-snug text-ink">
+          <div
+            className="reveal is-in mt-6 flex items-center gap-2.5 px-1 text-sm text-ink-soft"
+            style={{ '--d': '1.25s' } as React.CSSProperties}
+          >
+            <span className="flex" aria-hidden>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="size-4 fill-amber-400 text-amber-400" />
+              ))}
+            </span>
+            <span>
+              <strong className="font-semibold text-ink">{LOCATION.rating}</strong> en Google · {LOCATION.reviews} reseñas
+            </span>
+          </div>
+        </div>
+
+        {/* Imagen principal: inclinación 3D, brillo que sigue al cursor y chips en capas */}
+        <div
+          className="reveal is-in relative mx-auto w-full max-w-xl pb-6 lg:max-w-none"
+          style={{ '--d': '0.25s', '--y': '30px' } as React.CSSProperties}
+        >
+          <div className="depth" style={{ '--depth': 10 } as React.CSSProperties}>
+            <div data-tilt="6" className="tilt relative">
+              <div className="relative overflow-hidden rounded-[2rem] bg-brand-900 shadow-soft ring-1 ring-brand-200/60">
+                <Img
+                  src={IMAGES.hero.src}
+                  fallback={IMAGES.hero.fallback}
+                  alt="Cirugía urológica de mínima invasión en Mérida"
+                  loading="eager"
+                  fetchPriority="high"
+                  width={1000}
+                  height={668}
+                  className="aspect-[4/3] w-full object-cover sm:aspect-[3/2]"
+                />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-950/50 via-transparent to-transparent" />
+                <div aria-hidden className="glare" />
+                <BorderBeam />
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="depth absolute -left-2 top-8 hidden sm:block lg:-left-8"
+            style={{ '--depth': -26 } as React.CSSProperties}
+          >
+            <div className="animate-float rounded-2xl bg-white/95 px-4 py-3 shadow-soft ring-1 ring-brand-100 backdrop-blur [animation-delay:-2s]">
+              <div className="flex items-center gap-2">
+                <span className="flex" aria-hidden>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="size-3.5 fill-amber-400 text-amber-400" />
+                  ))}
+                </span>
+                <span className="font-display text-sm font-semibold">{LOCATION.rating}</span>
+              </div>
+              <p className="mt-0.5 text-xs text-ink-soft">{LOCATION.reviews} reseñas en Google</p>
+            </div>
+          </div>
+
+          <div
+            className="depth absolute -right-1 top-4 hidden sm:block lg:-right-6"
+            style={{ '--depth': 30 } as React.CSSProperties}
+          >
+            <div className="animate-float flex items-center gap-2.5 rounded-full bg-brand-950/90 py-2 pl-3 pr-4 text-white shadow-soft backdrop-blur [animation-delay:-4s]">
+              <span className="relative flex size-2.5 items-center justify-center rounded-full bg-emerald-400 beacon" aria-hidden />
+              <span className="font-display text-sm font-medium">Urgencias 24/7</span>
+            </div>
+          </div>
+
+          <div
+            className="depth absolute -bottom-1 left-4 right-4 sm:left-auto sm:right-6 sm:w-72"
+            style={{ '--depth': 18 } as React.CSSProperties}
+          >
+            <div className="animate-float flex items-start gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-brand-100">
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-500" aria-hidden />
+              <div>
+                <p className="font-display text-sm font-semibold text-brand-700">Certificación</p>
+                <p className="mt-0.5 text-sm leading-snug text-ink">
                   Consejo Nacional de Urología A.C. <span className="font-semibold">No. 1324</span>
                 </p>
               </div>
-            </Reveal>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
+
+      <Wave className="text-surface" />
     </section>
   )
 }

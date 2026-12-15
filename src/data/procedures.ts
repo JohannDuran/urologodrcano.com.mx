@@ -4,36 +4,19 @@
  * Los textos son información general para pacientes, adaptada de MedlinePlus (Biblioteca
  * Nacional de Medicina de EE. UU.) y redactada de forma conservadora: sin cifras de éxito ni
  * promesas. El Dr. Cano debe revisarlos y ajustarlos a su práctica antes de publicar.
+ *
+ * Este módulo es pesado: solo lo cargan las páginas de procedimientos (carga diferida).
+ * Para el menú y la portada usa `procedures-meta.ts`.
  */
 import { IMAGES } from '@/data/site'
+import { PROCEDURE_META, type ProcedureMeta } from '@/data/procedures-meta'
 
-export type PlateId =
-  | 'litotricia'
-  | 'percutanea'
-  | 'prostatectomia'
-  | 'rtup'
-  | 'nefrectomia'
-  | 'rtuv'
-  | 'vasectomia'
-  | 'orquiectomia'
-  | 'varicocele'
-  | 'hidrocele'
-  | 'circuncision'
+export * from '@/data/procedures-meta'
 
 type ImageAsset = { src: string; fallback: string }
 
-export type Procedure = {
-  slug: string
-  /** Texto del menú (igual que en el sitio original). */
-  menuLabel: string
-  /** Título de la página. */
-  name: string
-  groupId: GroupId
-  tagline: string
+export type ProcedureContent = {
   metaDescription: string
-  plate: PlateId
-  /** Leyenda de la ilustración: un texto por cada número marcado en la lámina. */
-  key: [string, string, string]
   photo?: { image: ImageAsset; alt: string; caption: string }
   facts: { label: string; value: string }[]
   what: string[]
@@ -47,43 +30,14 @@ export type Procedure = {
   related: string[]
 }
 
-export type GroupId = 'litiasis' | 'prostata' | 'renal' | 'vejiga' | 'testicular' | 'otras'
-
-export const GROUPS: { id: GroupId; title: string; blurb: string }[] = [
-  {
-    id: 'litiasis',
-    title: 'Cirugía de litiasis',
-    blurb: 'Para cálculos (piedras) en el riñón y en el uréter.',
-  },
-  {
-    id: 'prostata',
-    title: 'Cirugía prostática',
-    blurb: 'Para el cáncer de próstata y el crecimiento prostático obstructivo.',
-  },
-  { id: 'renal', title: 'Cirugía renal', blurb: 'Para tumores y enfermedades del riñón.' },
-  { id: 'vejiga', title: 'Cirugía de vejiga', blurb: 'Para tumores de la vejiga.' },
-  {
-    id: 'testicular',
-    title: 'Cirugía testicular',
-    blurb: 'Para anticoncepción, tumores y padecimientos del escroto.',
-  },
-  { id: 'otras', title: 'Otras cirugías', blurb: 'Procedimientos urológicos frecuentes.' },
-]
+export type Procedure = ProcedureMeta & ProcedureContent
 
 const MEDLINE = 'https://medlineplus.gov/spanish/ency/article'
 
-export const PROCEDURES: Procedure[] = [
-  /* ------------------------------ LITIASIS ------------------------------ */
-  {
-    slug: 'litotricia-laser',
-    menuLabel: 'Litotricia láser',
-    name: 'Litotricia láser',
-    groupId: 'litiasis',
-    tagline: 'Rompe los cálculos del uréter o del riñón con láser, sin cortes en la piel.',
+const CONTENT: Record<string, ProcedureContent> = {
+  'litotricia-laser': {
     metaDescription:
       'Litotricia láser en Mérida: cómo se realiza, cuándo se recomienda, recuperación y riesgos. Información del Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'litotricia',
-    key: ['Cálculo en el uréter', 'Fibra láser en la punta', 'Ureteroscopio (por la uretra)'],
     photo: {
       image: IMAGES.laser,
       alt: 'Cirugía láser urológica en Mérida, Yucatán',
@@ -164,16 +118,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Ureteroscopia', url: `${MEDLINE}/007593.htm` }],
     related: ['nefrolitotomia-percutanea-laser', 'nefrectomia-laparoscopica'],
   },
-  {
-    slug: 'nefrolitotomia-percutanea-laser',
-    menuLabel: 'Nefrolitotomía Percutánea Láser',
-    name: 'Nefrolitotomía percutánea con láser (MiniPERC)',
-    groupId: 'litiasis',
-    tagline: 'Resuelve cálculos renales grandes a través de una incisión pequeña en la espalda.',
+  'nefrolitotomia-percutanea-laser': {
     metaDescription:
       'Nefrolitotomía percutánea láser y MiniPERC en Mérida para cálculos renales grandes. Cómo se realiza, recuperación y riesgos, con el Dr. Vicente E. Cano Pérez.',
-    plate: 'percutanea',
-    key: ['Cálculo dentro del riñón', 'Túnel de acceso desde la espalda', 'Endoscopio y fibra láser'],
     photo: {
       image: IMAGES.percutanea,
       alt: 'Clínica de urología en Mérida: cirugía percutánea MiniPERC',
@@ -249,23 +196,12 @@ export const PROCEDURES: Procedure[] = [
         a: 'Suele ser una estancia corta. Te daremos una idea más precisa cuando valoremos tu caso.',
       },
     ],
-    sources: [
-      { label: 'MedlinePlus: Procedimientos percutáneos del riñón', url: `${MEDLINE}/007375.htm` },
-    ],
+    sources: [{ label: 'MedlinePlus: Procedimientos percutáneos del riñón', url: `${MEDLINE}/007375.htm` }],
     related: ['litotricia-laser', 'nefrectomia-laparoscopica'],
   },
-
-  /* ------------------------------ PRÓSTATA ------------------------------ */
-  {
-    slug: 'prostatectomia-radical',
-    menuLabel: 'Prostatectomía radical',
-    name: 'Prostatectomía radical',
-    groupId: 'prostata',
-    tagline: 'Extirpa la próstata para tratar el cáncer de próstata localizado.',
+  'prostatectomia-radical': {
     metaDescription:
       'Prostatectomía radical en Mérida para cáncer de próstata: qué es, cómo se realiza, recuperación, control de la orina y riesgos. Dr. Vicente E. Cano Pérez.',
-    plate: 'prostatectomia',
-    key: ['Próstata (se extirpa)', 'Vesículas seminales', 'Uretra, que se une de nuevo al cuello de la vejiga'],
     facts: [
       { label: 'Duración de la cirugía', value: 'De 2 a 4 horas aproximadamente' },
       { label: 'Hospital', value: 'De 1 a 4 días' },
@@ -349,16 +285,9 @@ export const PROCEDURES: Procedure[] = [
     ],
     related: ['reseccion-transuretral-de-prostata', 'nefrectomia-laparoscopica'],
   },
-  {
-    slug: 'reseccion-transuretral-de-prostata',
-    menuLabel: 'Resección transuretral de próstata',
-    name: 'Resección transuretral de próstata (RTUP)',
-    groupId: 'prostata',
-    tagline: 'Retira el tejido que obstruye el paso de la orina, sin incisiones externas.',
+  'reseccion-transuretral-de-prostata': {
     metaDescription:
       'Resección transuretral de próstata (RTUP) en Mérida para el crecimiento prostático obstructivo: cómo se hace, recuperación y riesgos. Dr. Vicente E. Cano Pérez.',
-    plate: 'rtup',
-    key: ['Próstata agrandada', 'Resectoscopio (por la uretra)', 'Canal ampliado para orinar'],
     facts: [
       { label: 'Cómo se entra', value: 'Por la uretra, sin cortes' },
       { label: 'Anestesia', value: 'Regional o general' },
@@ -432,18 +361,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Resección transuretral de la próstata', url: `${MEDLINE}/002996.htm` }],
     related: ['prostatectomia-radical', 'reseccion-transuretral-de-vejiga'],
   },
-
-  /* ------------------------------- RENAL -------------------------------- */
-  {
-    slug: 'nefrectomia-laparoscopica',
-    menuLabel: 'Nefrectomía Laparoscópica',
-    name: 'Nefrectomía laparoscópica',
-    groupId: 'renal',
-    tagline: 'Retira el tumor o el riñón enfermo con incisiones pequeñas y una cámara.',
+  'nefrectomia-laparoscopica': {
     metaDescription:
       'Nefrectomía laparoscópica parcial o total en Mérida para tumores renales: cómo se realiza, recuperación y riesgos. Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'nefrectomia',
-    key: ['Tumor renal', 'Instrumentos por incisiones pequeñas', 'Tejido sano que se conserva'],
     photo: {
       image: IMAGES.laparoscopica,
       alt: 'Cirugía urológica laparoscópica en Mérida',
@@ -523,18 +443,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Nefrectomía', url: `${MEDLINE}/003001.htm` }],
     related: ['nefrolitotomia-percutanea-laser', 'prostatectomia-radical'],
   },
-
-  /* ------------------------------- VEJIGA ------------------------------- */
-  {
-    slug: 'reseccion-transuretral-de-vejiga',
-    menuLabel: 'Especialista en RTUV en Mérida',
-    name: 'Resección transuretral de vejiga (RTUV)',
-    groupId: 'vejiga',
-    tagline: 'Retira tumores de la vejiga y los envía a estudio, entrando por la uretra.',
+  'reseccion-transuretral-de-vejiga': {
     metaDescription:
       'RTUV en Mérida: resección transuretral de tumores de vejiga. Qué es, cómo se hace, recuperación y seguimiento con el Dr. Vicente E. Cano Pérez.',
-    plate: 'rtuv',
-    key: ['Tumor en la pared de la vejiga', 'Resectoscopio (por la uretra)', 'Muestra para patología'],
     facts: [
       { label: 'Cómo se entra', value: 'Por la uretra, sin cortes' },
       { label: 'Anestesia', value: 'General o regional' },
@@ -611,18 +522,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Cáncer vesical', url: `${MEDLINE}/000486.htm` }],
     related: ['reseccion-transuretral-de-prostata', 'nefrectomia-laparoscopica'],
   },
-
-  /* ------------------------------ TESTICULAR ---------------------------- */
-  {
-    slug: 'vasectomia',
-    menuLabel: 'Vasectomía',
-    name: 'Vasectomía',
-    groupId: 'testicular',
-    tagline: 'Método anticonceptivo masculino permanente: breve y con anestesia local.',
+  vasectomia: {
     metaDescription:
       'Vasectomía en Mérida: cómo se realiza, recuperación, cuándo es efectiva y preguntas frecuentes. Atención del Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'vasectomia',
-    key: ['Conducto deferente', 'Sección y sellado del conducto', 'Testículo'],
     facts: [
       { label: 'Anestesia', value: 'Local' },
       { label: 'Tipo de cirugía', value: 'Ambulatoria: te vas a casa el mismo día' },
@@ -702,16 +604,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Vasectomía', url: `${MEDLINE}/002995.htm` }],
     related: ['cirugia-de-varicocele', 'circuncision'],
   },
-  {
-    slug: 'orquiectomia',
-    menuLabel: 'Orquiectomía',
-    name: 'Orquiectomía',
-    groupId: 'testicular',
-    tagline: 'Extirpa uno o ambos testículos, con mayor frecuencia por sospecha de cáncer.',
+  orquiectomia: {
     metaDescription:
       'Orquiectomía en Mérida: cuándo se indica, cómo se realiza, cáncer testicular, fertilidad y recuperación. Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'orquiectomia',
-    key: ['Testículo que se extirpa', 'Cordón espermático', 'Incisión en la ingle'],
     facts: [
       { label: 'Anestesia', value: 'General o regional' },
       { label: 'Motivo más común', value: 'Tumor testicular' },
@@ -785,16 +680,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Cáncer testicular', url: `${MEDLINE}/001288.htm` }],
     related: ['cirugia-de-hidrocele', 'cirugia-de-varicocele'],
   },
-  {
-    slug: 'cirugia-de-varicocele',
-    menuLabel: 'Cirugía de Varicocele',
-    name: 'Cirugía de varicocele (varicocelectomía)',
-    groupId: 'testicular',
-    tagline: 'Corrige las venas dilatadas del escroto para aliviar molestias y cuidar la fertilidad.',
+  'cirugia-de-varicocele': {
     metaDescription:
       'Cirugía de varicocele (varicocelectomía) en Mérida: cuándo operar, cómo se hace, fertilidad y recuperación. Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'varicocele',
-    key: ['Venas dilatadas (varicocele)', 'Cordón espermático', 'Testículo'],
     facts: [
       { label: 'Tipo de cirugía', value: 'Ambulatoria, el mismo día' },
       { label: 'Anestesia', value: 'La define el equipo según tu caso' },
@@ -869,16 +757,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Varicocele', url: `${MEDLINE}/001284.htm` }],
     related: ['cirugia-de-hidrocele', 'vasectomia'],
   },
-  {
-    slug: 'cirugia-de-hidrocele',
-    menuLabel: 'Cirugía de Hidrocele',
-    name: 'Cirugía de hidrocele (hidrocelectomía)',
-    groupId: 'testicular',
-    tagline: 'Drena y cierra la bolsa de líquido que rodea al testículo.',
+  'cirugia-de-hidrocele': {
     metaDescription:
       'Cirugía de hidrocele en Mérida: cuándo operar, cómo se realiza, recuperación y riesgos. Información del Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'hidrocele',
-    key: ['Líquido acumulado', 'Testículo', 'Incisión en el escroto'],
     facts: [
       { label: 'Tipo de cirugía', value: 'Ambulatoria, el mismo día' },
       { label: 'Anestesia', value: 'La define el equipo según tu caso' },
@@ -929,12 +810,7 @@ export const PROCEDURES: Procedure[] = [
       'Sangrado o secreción en la herida.',
       'Enrojecimiento y calor en el escroto.',
     ],
-    risks: [
-      'Sangrado o hematoma.',
-      'Infección.',
-      'Que el hidrocele regrese.',
-      'Inflamación prolongada.',
-    ],
+    risks: ['Sangrado o hematoma.', 'Infección.', 'Que el hidrocele regrese.', 'Inflamación prolongada.'],
     faq: [
       {
         q: '¿El hidrocele es peligroso?',
@@ -952,18 +828,9 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Reparación de hidrocele', url: `${MEDLINE}/002999.htm` }],
     related: ['cirugia-de-varicocele', 'orquiectomia'],
   },
-
-  /* -------------------------------- OTRAS ------------------------------- */
-  {
-    slug: 'circuncision',
-    menuLabel: 'Circuncisión',
-    name: 'Circuncisión',
-    groupId: 'otras',
-    tagline: 'Retira el prepucio, el pliegue de piel que cubre el glande, por razones médicas o personales.',
+  circuncision: {
     metaDescription:
       'Circuncisión en Mérida: cuándo se indica (fimosis, infecciones), cómo se realiza y recuperación. Dr. Vicente E. Cano Pérez, urólogo certificado.',
-    plate: 'circuncision',
-    key: ['Prepucio (se retira)', 'Glande', 'Línea de corte'],
     facts: [
       { label: 'Tipo de cirugía', value: 'Ambulatoria, el mismo día' },
       { label: 'Anestesia', value: 'Local o general, según la edad y el caso' },
@@ -1037,30 +904,10 @@ export const PROCEDURES: Procedure[] = [
     sources: [{ label: 'MedlinePlus: Circuncisión', url: `${MEDLINE}/002998.htm` }],
     related: ['vasectomia', 'cirugia-de-hidrocele'],
   },
-]
+}
 
-/* ------------------------------------------------------------------ */
+export const PROCEDURES: Procedure[] = PROCEDURE_META.map((m) => ({ ...m, ...CONTENT[m.slug] }))
 
 export function getProcedure(slug: string | undefined) {
   return PROCEDURES.find((p) => p.slug === slug)
 }
-
-export const procedurePath = (slug: string) => `/procedimientos/${slug}`
-
-/** Estructura del menú: grupos con sus procedimientos y la sección «Otras cirugías». */
-export const MENU = {
-  procedures: GROUPS.filter((g) => g.id !== 'otras').map((g) => ({
-    title: g.title,
-    items: PROCEDURES.filter((p) => p.groupId === g.id).map((p) => ({
-      slug: p.slug,
-      label: p.menuLabel,
-    })),
-  })),
-  others: PROCEDURES.filter((p) => p.groupId === 'otras').map((p) => ({
-    slug: p.slug,
-    label: p.menuLabel,
-  })),
-}
-
-export const PROCEDURES_DISCLAIMER =
-  'Esta información es general y educativa. No sustituye una valoración médica: cada paciente es distinto y el Dr. Cano definirá contigo la mejor opción para tu caso.'

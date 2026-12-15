@@ -39,7 +39,7 @@ export function Faq() {
     <section
       id="faq"
       aria-labelledby="faq-titulo"
-      className="relative bg-white py-16 sm:py-20 lg:py-28"
+      className="cv-auto relative bg-white py-16 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Reveal>

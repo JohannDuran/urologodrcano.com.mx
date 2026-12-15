@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function Location() {
   return (
-    <section id="ubicacion" aria-labelledby="ubicacion-titulo" className="relative py-16 sm:py-20 lg:py-24">
+    <section id="ubicacion" aria-labelledby="ubicacion-titulo" className="cv-auto relative py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading id="ubicacion-titulo" eyebrow="Consultorios" title={LOCATION.title} />

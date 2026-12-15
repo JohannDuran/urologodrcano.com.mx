@@ -23,15 +23,7 @@ const GRADIENTS: Record<TopicId, string> = {
  * Portada de un artículo: la imagen original si existe; si la entrada original
  * no tenía imagen, una portada de marca con el ícono del tema.
  */
-export function BlogCover({
-  post,
-  className,
-  eager,
-}: {
-  post: Post
-  className?: string
-  eager?: boolean
-}) {
+export function BlogCover({ post, className, eager }: { post: Post; className?: string; eager?: boolean }) {
   const img = postImage(post)
 
   if (img) {

@@ -1,27 +1,14 @@
-import { BlogPreview } from '@/components/BlogPreview'
-import { Conditions } from '@/components/Conditions'
-import { Credentials } from '@/components/Credentials'
-import { Doctor } from '@/components/Doctor'
-import { Faq } from '@/components/Faq'
-import { Hero } from '@/components/Hero'
-import { Location } from '@/components/Location'
-import { Surgeries } from '@/components/Surgeries'
-import { Testimonials } from '@/components/Testimonials'
-import { Urgent } from '@/components/Urgent'
+import { DoctorHero } from '@/components/DoctorHero'
+import { Hub } from '@/components/Hub'
+import { Film } from '@/film/Film'
 
+/** Portada: información del doctor, luego la escena 3D de bienvenida y el índice de secciones. */
 export function Home() {
   return (
     <main id="contenido">
-      <Hero />
-      <Credentials />
-      <Surgeries />
-      <Conditions />
-      <Doctor />
-      <Testimonials />
-      <BlogPreview />
-      <Urgent />
-      <Location />
-      <Faq />
+      <DoctorHero />
+      <Film chapter="hero" />
+      <Hub />
     </main>
   )
 }

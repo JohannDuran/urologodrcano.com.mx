@@ -1,15 +1,16 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { SURGERIES } from '@/data/site'
-import { procedurePath } from '@/data/procedures'
+import { procedurePath } from '@/data/procedures-meta'
 import { Img } from '@/components/ui/Img'
 import { Reveal } from '@/components/ui/Reveal'
 import { RichText } from '@/components/ui/RichText'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { Wave } from '@/components/ui/Wave'
 
 export function Surgeries() {
   return (
-    <section id="cirugias" aria-labelledby="cirugias-titulo" className="relative py-16 sm:py-20 lg:py-28">
+    <section id="cirugias" aria-labelledby="cirugias-titulo" className="relative py-16 pb-24 sm:py-20 sm:pb-28 lg:py-28 lg:pb-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -30,7 +31,7 @@ export function Surgeries() {
         <ul className="mt-12 grid gap-6 md:grid-cols-3 lg:gap-8">
           {SURGERIES.items.map((item, i) => (
             <Reveal as="li" key={item.title} delay={i * 0.1}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-brand-100 transition duration-300 hover:-translate-y-1.5 hover:ring-brand-300">
+              <article data-spot className="spot group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-brand-100 transition duration-300 hover:-translate-y-1.5 hover:ring-brand-300">
                 <div className="relative aspect-[3/2] overflow-hidden bg-brand-100">
                   <Img
                     src={item.image.src}
@@ -63,6 +64,7 @@ export function Surgeries() {
           ))}
         </ul>
       </div>
+      <Wave className="text-white" />
     </section>
   )
 }

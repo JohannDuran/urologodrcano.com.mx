@@ -1,8 +1,12 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { BackButton } from '@/components/BackButton'
+import { ConsultaProvider } from '@/components/ConsultaProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { WhatsAppFab } from '@/components/WhatsAppFab'
+import { initPointerFx } from '@/lib/pointer-fx'
+import { scrollToElement } from '@/lib/scroll'
 
 /** Al cambiar de ruta: sube al inicio, o baja al ancla (#id) si la URL la trae. */
 function ScrollManager() {
@@ -13,7 +17,8 @@ function ScrollManager() {
       const id = decodeURIComponent(hash.slice(1))
       // Espera a que la página nueva se pinte antes de buscar el ancla
       const t = window.setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        const el = document.getElementById(id)
+        if (el) scrollToElement(el)
       }, 60)
       return () => window.clearTimeout(t)
     }
@@ -24,13 +29,16 @@ function ScrollManager() {
 }
 
 export function Layout() {
+  useEffect(() => initPointerFx(), [])
+
   return (
-    <>
+    <ConsultaProvider>
       <ScrollManager />
       <Header />
       <Outlet />
       <Footer />
+      <BackButton />
       <WhatsAppFab />
-    </>
+    </ConsultaProvider>
   )
 }
