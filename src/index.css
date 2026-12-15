@@ -1880,3 +1880,236 @@ html[data-film='on'] .wa-bubble {
     margin-top: 2.25rem;
   }
 }
+
+/* Video al final de una página de sección (vertical, tipo reel) */
+.page-video {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem 0;
+  background: #05030a;
+}
+.page-video-el {
+  display: block;
+  width: min(100%, 380px);
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 30px 80px -30px rgb(152 34 230 / 0.55);
+  background: #000;
+}
+
+/* Aseguradoras (portada): logos sobre tarjetas blancas con el color de cada marca */
+.insurers {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(45% 55% at 90% 20%, rgb(152 34 230 / 0.22), transparent 70%),
+    radial-gradient(40% 50% at 0% 100%, rgb(90 160 220 / 0.12), transparent 70%),
+    #05030a;
+  padding: 5rem 1rem 3rem;
+}
+.insurers-inner {
+  display: grid;
+  gap: 2.5rem;
+  margin-inline: auto;
+  max-width: 76rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .insurers-inner {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    column-gap: 4rem;
+    row-gap: 0;
+  }
+  .insurers-copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .insurers-grid {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .insurers-cta {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+.insurers-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgb(226 185 249 / 0.3);
+  border-radius: 999px;
+  background: rgb(152 34 230 / 0.12);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(226 185 249);
+}
+.insurers-title {
+  margin-top: 1rem;
+  max-width: 16ch;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5.5vw, 3.3rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.insurers-lead {
+  margin-top: 1.1rem;
+  max-width: 46ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.78);
+}
+.insurers-perks {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.4rem;
+  font-size: 0.98rem;
+  color: rgb(255 255 255 / 0.9);
+}
+.insurers-perks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.insurers-perks svg {
+  flex: none;
+  color: rgb(201 132 245);
+}
+.insurers-cta {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 0.95rem;
+  color: rgb(255 255 255 / 0.7);
+}
+.insurers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+/* Si la última tarjeta queda sola en su fila, va centrada */
+.insurers-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 0.425rem);
+}
+@media (min-width: 640px) {
+  .insurers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .insurers-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    width: auto;
+  }
+  .insurers-card:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+}
+.insurers-card {
+  --c1: #9822e6;
+  --c2: #e2b9f9;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1.4rem 1.2rem 1.9rem;
+  border-radius: 1.35rem;
+  background: #fff;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 40px -22px color-mix(in srgb, var(--c1) 70%, transparent);
+  overflow: hidden;
+  isolation: isolate;
+  animation: insurer-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+  animation-timeline: view();
+  animation-range: entry 0% entry 60%;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+/* Barra con los dos colores de la marca */
+.insurers-card::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--c1) 0 62%, var(--c2) 62% 100%);
+}
+/* Halo del color de la marca al pasar el cursor */
+.insurers-card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 90%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 18%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.insurers-card:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 26px 50px -18px color-mix(in srgb, var(--c1) 85%, transparent);
+}
+.insurers-card:hover::before {
+  opacity: 1;
+}
+.insurers-logo {
+  display: block;
+  width: auto;
+  max-width: 82%;
+  max-height: 3.4rem;
+  object-fit: contain;
+  transition: transform 0.35s;
+}
+.insurers-wordmark {
+  max-width: 90%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--c1);
+}
+.insurers-card:hover .insurers-logo {
+  transform: scale(1.06);
+}
+.insurers-name {
+  position: absolute;
+  inset: auto 0 0.75rem;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--c1) 80%, #000);
+  opacity: 0.75;
+}
+@keyframes insurer-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insurers-card {
+    animation: none;
+  }
+}
