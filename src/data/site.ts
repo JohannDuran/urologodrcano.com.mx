@@ -9,13 +9,16 @@ export const DOCTOR = {
   eyebrow: 'Clínica de urología avanzada en Mérida',
 } as const
 
+/** Ruta en Google Maps (abre la app en el celular) desde la ubicación del usuario hasta el destino. */
+function mapsRoute(destination: string) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
+}
+
 export const CONTACT = {
   phoneDisplay: '+52 999 129 3522',
   phoneHref: 'tel:+529991293522',
   whatsapp: 'https://wa.me/529911077880',
   mapsCid: 'https://maps.google.com/?cid=8999450128725892208',
-  mapsDirections:
-    "https://www.google.com/maps/dir//''/data=!4m7!4m6!1m1!4e2!1m2!1m1!1s0x8f5673fc54621711:0x7ce47836008cdc70!3e0",
   mapsEmbed:
     'https://maps.google.com/maps?q=Dr.%20Vicente%20E.%20Cano%20P%C3%A9rez%2C%20Ur%C3%B3logo%20Certificado&t=m&z=14&output=embed&iwloc=near',
   officesMap: 'https://www.google.com/maps/d/edit?mid=1jyNcwYXvQ6vrF_lbKlCn1ymqNatCqiPq&usp=sharing',
@@ -24,10 +27,12 @@ export const CONTACT = {
     {
       name: 'Torre Médica Pensiones',
       detail: 'Consultorio 217 · Centro Médico, Pensiones, 97070 Mérida, Yuc.',
+      directions: mapsRoute('Torre Médica Pensiones, Mérida, Yucatán'),
     },
     {
       name: 'Hospital Star Médica',
       detail: 'Consultorio 515',
+      directions: mapsRoute('Hospital Star Médica Mérida, Yucatán'),
     },
   ],
 } as const
