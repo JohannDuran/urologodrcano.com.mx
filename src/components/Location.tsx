@@ -38,15 +38,6 @@ export function Location() {
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <a
-                  href={CONTACT.mapsDirections}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 font-display text-sm font-medium text-white transition hover:bg-brand-600"
-                >
-                  <Navigation className="size-4" aria-hidden />
-                  Cómo llegar
-                </a>
-                <a
                   href={CONTACT.mapsCid}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -60,17 +51,32 @@ export function Location() {
             {/* Consultorios */}
             <ol className="space-y-3">
               {CONTACT.offices.map((office, i) => (
-                <li key={office.name} className="flex gap-4 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-brand-100">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 font-display font-semibold text-brand-700">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="flex items-center gap-2 font-display font-semibold">
-                      <Building2 className="size-4 text-brand-500" aria-hidden />
-                      {office.name}
-                    </p>
-                    <p className="mt-0.5 text-sm text-ink-soft">{office.detail}</p>
+                <li
+                  key={office.name}
+                  className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-brand-100 sm:flex-row sm:items-center"
+                >
+                  <div className="flex flex-1 gap-4">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 font-display font-semibold text-brand-700">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <p className="flex items-center gap-2 font-display font-semibold">
+                        <Building2 className="size-4 text-brand-500" aria-hidden />
+                        {office.name}
+                      </p>
+                      <p className="mt-0.5 text-sm text-ink-soft">{office.detail}</p>
+                    </div>
                   </div>
+                  <a
+                    href={office.directions}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Cómo llegar a ${office.name}`}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 font-display text-sm font-medium text-white transition hover:bg-brand-600 sm:py-2.5"
+                  >
+                    <Navigation className="size-4" aria-hidden />
+                    Cómo llegar
+                  </a>
                 </li>
               ))}
             </ol>

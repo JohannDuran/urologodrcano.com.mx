@@ -303,7 +303,8 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
     const phase = PHASE[hooks.chapter]
 
     if (phase === 'cirugia') key = c < 0.24 ? 'outer' : c < 0.75 ? 'inner' : c < 0.94 ? 'lap' : 'system'
-    else if (phase === 'build' || phase === 'selector') key = 'system'
+    // El inicio muestra el mismo sistema urinario completo que la página de procedimientos
+    else if (phase === 'build' || phase === 'selector' || phase === 'hero') key = 'system'
 
     /* Visibilidad de escenas + portal oscuro */
     outer.group.visible = key === 'outer'
@@ -328,24 +329,17 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
 
     /* ------------ Poses por fase ------------ */
     const kidney = outer.kidney
-    const dHero = fitDist(2.5, 3.5, 36, portrait ? 0.4 : 0.62, portrait ? 0.62 : 0.36)
     const dSplit = fitDist(2.5, 3.5, 36, portrait ? 0.34 : 0.36, portrait ? 0.55 : 0.3)
     const splitY = portrait ? 0.185 : 0.175
 
-    if (phase === 'hero' || phase === 'enfoque' || (phase === 'cirugia' && key === 'outer')) {
+    if (phase === 'enfoque' || (phase === 'cirugia' && key === 'outer')) {
       let rotY: number
       let d: number
       let fov = 36
-      let sx = portrait ? 0 : 0.2
-      let sy = portrait ? 0.14 : 0
-      let ring = 0
-      if (phase === 'hero') {
-        const h = easeInOut(P.hero)
-        rotY = 0.5 + h * 0.9
-        d = lerp(dHero, dSplit, h)
-        sx = lerp(sx, 0, h)
-        sy = lerp(sy, splitY, h)
-      } else if (phase === 'enfoque') {
+      let sx: number
+      let sy: number
+      let ring: number
+      if (phase === 'enfoque') {
         const e = easeInOut(P.enfoque)
         rotY = lerp(1.4, Math.PI * 1.5, e)
         d = lerp(dSplit, dSplit * 0.94, e)
@@ -532,7 +526,8 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
       // Sistema urinario: se construye de abajo hacia arriba y luego se explora
       const building = phase === 'build'
       const exploring = phase === 'selector'
-      const b = building ? P.padecimientos : exploring ? 1 : 0
+      const intro = phase === 'hero'
+      const b = building ? P.padecimientos : exploring || intro ? 1 : 0
       const fullH = 5.7
       const fullW = 3.8
       const dFull = fitDist(fullW, fullH, 36, portrait ? 0.4 : 0.72, portrait ? 0.86 : 0.46)
@@ -566,7 +561,8 @@ export function startFilm(root: HTMLElement, hooks: FilmHooks): FilmEngine | nul
         lookY = lerp(lookY, cy, 0.7)
         d *= 0.8
       }
-      const az = building ? -0.5 + P.padecimientos * 0.9 : 0.4 + hover * 0.35
+      // En el inicio el sistema gira despacio por sí solo (además de seguir al cursor)
+      const az = building ? -0.5 + P.padecimientos * 0.9 : 0.4 + hover * 0.35 + (intro ? Math.sin(t * 0.3) * 0.25 : 0)
       const sxm = portrait ? 0 : 0.19
       const sym = portrait ? lerp(0.11, 0.19, pull) : lerp(0, -0.05, pull)
       setTarget([lookX + Math.sin(az) * d, lookY + 0.35 + -hoverY * 0.3, Math.cos(az) * d], [lookX, lookY, 0], 36, sxm, sym)
