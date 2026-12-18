@@ -1,0 +1,113 @@
+name: Deploy a VPS (Release)
+
+# Cada push a la rama Release compila la página y la publica en el VPS:
+#   /srv/sites/urologodrcano.com/releases/<fecha>_<commit>  +  current -> esa versión
+# Las demás ramas siguen publicándose en Vercel con deploy.yml.
+on:
+  push:
+    branches: [Release]
+  workflow_dispatch: # botón "Run workflow" para publicar a mano desde GitHub
+
+permissions:
+  contents: read
+
+# Nunca dos deploys a la vez; si llega otro push, espera a que termine el anterior.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+env:
+  SITE_DIR: /srv/sites/urologodrcano.com
+  SITE_URL: https://urologodrcano.com
+  KEEP_RELEASES: 5
+
+jobs:
+  deploy:
+    name: Build y deploy al VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            Port $VPS_PORT
+            User $VPS_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      - name: Subir la versión nueva
+        run: |
+          RELEASE="$(date -u +%Y-%m-%d_%H%M%S)_${GITHUB_SHA::7}"
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
+          echo "Versión: $RELEASE"
+          rsync -az --chmod=D755,F644 dist/ "vps:$SITE_DIR/releases/$RELEASE/"
+
+      - name: Publicar (mover current a la versión nueva)
+        run: |
+          ssh vps "set -e
+            cd '$SITE_DIR'
+            test -f 'releases/$RELEASE/index.html'
+            ln -sfn 'releases/$RELEASE' current.tmp
+            mv -Tf current.tmp current
+            echo \"current -> \$(readlink current)\""
+
+      - name: Verificar que el sitio responde
+        run: |
+          sleep 2
+          curl -fsS -o /dev/null -w "HTTP %{http_code}\n" "$SITE_URL/"
+
+      - name: Borrar versiones viejas (deja las últimas ${{ env.KEEP_RELEASES }})
+        run: |
+          ssh vps "set -e
+            cd '$SITE_DIR/releases'
+            ACTUAL=\$(basename \"\$(readlink ../current)\")
+            ls -1 | sort -r | grep -vxF \"\$ACTUAL\" | tail -n +$KEEP_RELEASES | xargs -r rm -rf --
+            echo 'Versiones guardadas:'; ls -1 | sort -r"
+
+      - name: Resumen
+        if: success()
+        run: |
+          {
+            echo "### ✅ Publicado en $SITE_URL"
+            echo ""
+            echo "| Dato | Valor |"
+            echo "|---|---|"
+            echo "| Versión | \`$RELEASE\` |"
+            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
