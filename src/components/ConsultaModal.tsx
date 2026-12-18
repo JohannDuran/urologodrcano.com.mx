@@ -3,6 +3,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   ANTECEDENTES,
   buildConsultaMessage,
+  cleanEdad,
+  cleanNombre,
+  cleanTelefono,
+  cleanTexto,
   CONSULTORIOS,
   EMPTY_FORM,
   HORARIOS,
@@ -17,7 +21,7 @@ import { CONTACT, whatsappLink } from '@/data/site'
 const input =
   'w-full rounded-xl border border-brand-200 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-soft/60 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15'
 const chip =
-  'inline-flex cursor-pointer select-none items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm text-ink transition hover:border-brand-400 has-checked:border-brand-500 has-checked:bg-brand-500 has-checked:text-white has-focus-visible:ring-4 has-focus-visible:ring-brand-500/25'
+  'relative inline-flex cursor-pointer select-none items-center rounded-full border border-brand-200 bg-white px-4 py-2 text-sm text-ink transition hover:border-brand-400 has-checked:border-brand-500 has-checked:bg-brand-500 has-checked:text-white has-focus-visible:ring-4 has-focus-visible:ring-brand-500/25'
 
 function Field({ label, error, hint, children, id }: { label: string; error?: string; hint?: string; children: ReactNode; id: string }) {
   return (
@@ -131,7 +135,7 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
     }
     // Se abre WhatsApp con el mensaje ya escrito (un enlace real evita que el navegador lo bloquee)
     const a = document.createElement('a')
-    a.href = whatsappLink(buildConsultaMessage(f))
+    a.href = whatsappLink(buildConsultaMessage(f), 'consultas')
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
     document.body.appendChild(a)
@@ -151,7 +155,7 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-soft ring-1 ring-brand-100 sm:max-h-[90svh] sm:max-w-2xl sm:rounded-3xl"
+        className="relative flex max-h-[94svh] w-full flex-col overflow-clip rounded-t-3xl bg-white shadow-soft ring-1 ring-brand-100 sm:max-h-[90svh] sm:max-w-2xl sm:rounded-3xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-brand-100 px-5 py-4 sm:px-7">
           <div>
@@ -182,8 +186,10 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
                   data-field="nombre"
                   className={input}
                   autoComplete="name"
+                  autoCapitalize="words"
                   value={f.nombre}
-                  onChange={(e) => set('nombre', e.target.value)}
+                  onChange={(e) => set('nombre', cleanNombre(e.target.value))}
+                  onBlur={() => set('nombre', f.nombre.trim())}
                   aria-invalid={!!errors.nombre}
                   aria-describedby={errors.nombre ? `${id('nombre')}-err` : undefined}
                   maxLength={80}
@@ -195,12 +201,14 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
                     id={id('edad')}
                     data-field="edad"
                     className={input}
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min={1}
-                    max={120}
+                    pattern="[0-9]*"
+                    autoComplete="off"
+                    maxLength={3}
+                    placeholder="Ej. 45"
                     value={f.edad}
-                    onChange={(e) => set('edad', e.target.value)}
+                    onChange={(e) => set('edad', cleanEdad(e.target.value))}
                     aria-invalid={!!errors.edad}
                     aria-describedby={errors.edad ? `${id('edad')}-err` : undefined}
                   />
@@ -211,13 +219,13 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
                     data-field="telefono"
                     className={input}
                     type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder="10 dígitos"
                     value={f.telefono}
-                    onChange={(e) => set('telefono', e.target.value)}
+                    onChange={(e) => set('telefono', cleanTelefono(e.target.value))}
                     aria-invalid={!!errors.telefono}
                     aria-describedby={errors.telefono ? `${id('telefono')}-err` : undefined}
-                    maxLength={20}
                   />
                 </Field>
               </div>
@@ -260,7 +268,7 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
                   id={id('sintomas')}
                   className={`${input} min-h-24 resize-y`}
                   value={f.sintomas}
-                  onChange={(e) => set('sintomas', e.target.value)}
+                  onChange={(e) => set('sintomas', cleanTexto(e.target.value, 400))}
                   maxLength={400}
                 />
               </Field>
@@ -309,14 +317,14 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
               </Group>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id={id('medicamentos')} label="Medicamentos que tomas">
-                  <input id={id('medicamentos')} className={input} value={f.medicamentos} onChange={(e) => set('medicamentos', e.target.value)} maxLength={200} />
+                  <input id={id('medicamentos')} className={input} value={f.medicamentos} onChange={(e) => set('medicamentos', cleanTexto(e.target.value, 200))} maxLength={200} />
                 </Field>
                 <Field id={id('alergias')} label="Alergias a medicamentos">
-                  <input id={id('alergias')} className={input} value={f.alergias} onChange={(e) => set('alergias', e.target.value)} maxLength={200} />
+                  <input id={id('alergias')} className={input} value={f.alergias} onChange={(e) => set('alergias', cleanTexto(e.target.value, 200))} maxLength={200} />
                 </Field>
               </div>
               <Field id={id('cirugias')} label="Cirugías previas" hint="Sobre todo las urológicas o del abdomen.">
-                <input id={id('cirugias')} className={input} value={f.cirugias} onChange={(e) => set('cirugias', e.target.value)} maxLength={200} />
+                <input id={id('cirugias')} className={input} value={f.cirugias} onChange={(e) => set('cirugias', cleanTexto(e.target.value, 200))} maxLength={200} />
               </Field>
             </Section>
 
