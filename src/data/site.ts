@@ -14,10 +14,24 @@ function mapsRoute(destination: string) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
 }
 
+/**
+ * Números de WhatsApp: se cambian SOLO aquí y se aplican a todo el sitio.
+ * Formato: 52 (México) + 10 dígitos, sin espacios ni signos.
+ */
+export const WHATSAPP = {
+  /** Recibe los mensajes del formulario de consulta (botones "Agendar" que abren el formulario). */
+  consultas: '529993570999',
+  /** Recibe los mensajes directos: botón flotante, enlaces de WhatsApp y botones con mensaje propio. */
+  pacientes: '529991293522',
+} as const
+
+export type WhatsAppLine = keyof typeof WHATSAPP
+
 export const CONTACT = {
-  phoneDisplay: '+52 999 129 3522',
-  phoneHref: 'tel:+529991293522',
-  whatsapp: 'https://wa.me/529911077880',
+  phoneDisplay: '+52 999 357 0999',
+  phoneHref: 'tel:+529993570999',
+  /** Enlace directo (sin formulario) al número de pacientes. */
+  whatsapp: `https://wa.me/${WHATSAPP.pacientes}`,
   mapsCid: 'https://maps.google.com/?cid=8999450128725892208',
   mapsEmbed:
     'https://maps.google.com/maps?q=Dr.%20Vicente%20E.%20Cano%20P%C3%A9rez%2C%20Ur%C3%B3logo%20Certificado&t=m&z=14&output=embed&iwloc=near',
@@ -37,11 +51,13 @@ export const CONTACT = {
   ],
 } as const
 
-/** Enlace de WhatsApp con mensaje prellenado. */
-export function whatsappLink(message?: string) {
-  return message
-    ? `${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`
-    : CONTACT.whatsapp
+/**
+ * Enlace de WhatsApp con mensaje prellenado.
+ * Por defecto va al número de pacientes; el formulario de consulta pasa `'consultas'`.
+ */
+export function whatsappLink(message?: string, line: WhatsAppLine = 'pacientes') {
+  const base = `https://wa.me/${WHATSAPP[line]}`
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,7 +171,7 @@ export const ABOUT = {
   title: 'Clínica de Urología integral en Mérida',
   credentials: [
     'Postgraduado en urología en Centro Médico Nacional «Ignacio García Téllez», del Instituto Mexicano del Seguro Social en la ciudad de Mérida.',
-    'Certificado por el Consejo Nacional de Urología A. C. No. 1324',
+    'Certificado por el Consejo Nacional de Urología A. C. No. 2931-R',
   ],
   quote:
     'Mi objetivo es brindarle a mis pacientes una atención urológica integral y humana, que realmente los ayude a recuperar su salud en su totalidad.',

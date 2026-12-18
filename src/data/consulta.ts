@@ -83,13 +83,61 @@ export const EMPTY_FORM: ConsultaForm = {
 
 export type ConsultaErrors = Partial<Record<keyof ConsultaForm, string>>
 
+/* ------------------------------------------------------------------ */
+/* Limpieza mientras se escribe: lo inválido ni siquiera entra al campo */
+/* ------------------------------------------------------------------ */
+
+/** Nombre: solo letras (con acentos y ñ), espacios, apóstrofo, guion y punto. Sin espacios repetidos. */
+export function cleanNombre(v: string) {
+  return v
+    .replace(/[^\p{L}\s'.-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^\s/, '')
+    .slice(0, 80)
+}
+
+/** Edad: solo dígitos, máximo 3 y sin ceros a la izquierda. */
+export function cleanEdad(v: string) {
+  return v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3)
+}
+
+/**
+ * Teléfono: solo dígitos, máximo 10.
+ * Si se pega con lada internacional (+52 / 52) y sobran dígitos, se quita.
+ */
+export function cleanTelefono(v: string) {
+  let d = v.replace(/\D/g, '')
+  if (d.length > 10 && d.startsWith('52')) d = d.slice(2)
+  return d.slice(0, 10)
+}
+
+/** Texto libre (síntomas, medicamentos…): sin caracteres de control ni símbolos de código, sin espacios repetidos. */
+export function cleanTexto(v: string, max: number) {
+  return v
+    .replace(/[\p{Cc}<>{}[\]\\|^~`]/gu, (c) => (c === '\n' ? '\n' : ''))
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/^\s+/, '')
+    .slice(0, max)
+}
+
+/* ------------------------------------------------------------------ */
+/* Validación al enviar                                                */
+/* ------------------------------------------------------------------ */
+
+/** Al menos nombre y apellido: dos palabras con 2 letras o más. */
+const NOMBRE_OK = /^\p{L}[\p{L}'.-]+(?: \p{L}[\p{L}'.-]*)+$/u
+/** 10 dígitos; en México no empiezan con 0 ni 1. */
+const TELEFONO_OK = /^[2-9]\d{9}$/
+
 export function validateConsulta(f: ConsultaForm): ConsultaErrors {
   const e: ConsultaErrors = {}
-  if (f.nombre.trim().length < 3) e.nombre = 'Escribe tu nombre completo.'
+  const nombre = f.nombre.trim()
+  if (!nombre) e.nombre = 'Escribe tu nombre completo.'
+  else if (!NOMBRE_OK.test(nombre)) e.nombre = 'Escribe tu nombre y apellido, solo con letras.'
   const edad = Number(f.edad)
-  if (!f.edad || !Number.isFinite(edad) || edad < 1 || edad > 120) e.edad = 'Escribe una edad entre 1 y 120.'
+  if (!/^\d{1,3}$/.test(f.edad) || edad < 1 || edad > 120) e.edad = 'Escribe una edad entre 1 y 120, solo números.'
   if (!f.sexo) e.sexo = 'Elige una opción.'
-  if (f.telefono.trim() && f.telefono.replace(/\D/g, '').length < 10) e.telefono = 'Escribe los 10 dígitos de tu teléfono.'
+  if (f.telefono && !TELEFONO_OK.test(f.telefono)) e.telefono = 'Escribe un teléfono válido de 10 dígitos.'
   if (!f.motivo) e.motivo = 'Elige el motivo de tu consulta.'
   if (!f.acepto) e.acepto = 'Necesitamos tu autorización para armar el mensaje.'
   return e

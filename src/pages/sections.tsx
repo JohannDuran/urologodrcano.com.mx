@@ -15,6 +15,7 @@ export const CirugiaPage = () => <FilmPage chapter="cirugia" title="Cirugía de 
 export const PadecimientosPage = () => (
   <FilmPage chapter="padecimientos" title="Padecimientos">
     {/* Video al cierre de la sección (sin pista de audio: se quitó del archivo) */}
+    {/* 
     <section className="page-video" aria-label="Video">
       <video
         className="page-video-el"
@@ -26,7 +27,8 @@ export const PadecimientosPage = () => (
         preload="metadata"
         disablePictureInPicture
       />
-    </section>
+    </section> 
+    */}
   </FilmPage>
 )
 export const ProcedimientosPage = () => <FilmPage chapter="selector" title="Procedimientos" />
