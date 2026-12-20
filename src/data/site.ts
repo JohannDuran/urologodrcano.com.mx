@@ -171,7 +171,7 @@ export const ABOUT = {
   title: 'Clínica de Urología integral en Mérida',
   credentials: [
     'Postgraduado en urología en Centro Médico Nacional «Ignacio García Téllez», del Instituto Mexicano del Seguro Social en la ciudad de Mérida.',
-    'Certificado por el Consejo Nacional de Urología A. C. No. 2931-R',
+    'Certificado por el Consejo Nacional de Urología A. C. No. 2971-R',
   ],
   quote:
     'Mi objetivo es brindarle a mis pacientes una atención urológica integral y humana, que realmente los ayude a recuperar su salud en su totalidad.',
