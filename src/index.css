@@ -1253,18 +1253,29 @@
     display: flex;
     align-items: center;
     width: min(32rem, 42vw);
-    padding: 5.5rem 0 2rem max(2rem, 6vw);
+    /* libra el encabezado arriba y el botón «Volver al inicio» abajo */
+    padding: 6.5rem 0 4.5rem max(2rem, 6vw);
   }
   .film[data-live] .sel-panel {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-height: 100%;
-    overflow-y: auto;
     padding: 1.25rem 1.25rem 1.1rem;
     background: rgb(8 5 16 / 0.82);
   }
+  /* si la lista no cabe, se desplaza ella sola y la explicación siempre queda a la vista */
   .film[data-live] .sel-groups {
-    margin-top: 0.8rem;
-    gap: 0.65rem;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 0.6rem;
+    margin-inline: -0.5rem;
+    padding: 0.2rem 0.5rem 1.4rem;
+    gap: 0.55rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent);
   }
   .film[data-live] .sel-group-title {
     margin-bottom: 0.3rem;
@@ -1279,7 +1290,8 @@
     font-size: 0.8125rem;
   }
   .film[data-live] .sel-info {
-    margin-top: 0.8rem;
+    flex: none;
+    margin-top: 0.4rem;
     min-height: 7.25rem;
   }
 
