@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 export function NotFound() {
   return (
     <main id="contenido" className="flex min-h-[70vh] flex-col items-center justify-center px-4 pt-24 text-center">
+      {/* El servidor responde 200 en cualquier ruta: esto evita que se indexen las que no existen */}
+      <meta name="robots" content="noindex" />
       <p className="font-display text-7xl font-semibold text-brand-500">404</p>
       <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Esta página no existe</h1>
       <p className="mt-2 max-w-md text-ink-soft">Puede que el enlace haya cambiado. Vuelve al inicio o revisa el blog.</p>

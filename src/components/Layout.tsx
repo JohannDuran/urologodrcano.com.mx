@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { Canonical } from '@/components/Canonical'
 import { ConsultaProvider } from '@/components/ConsultaProvider'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
@@ -34,6 +35,7 @@ export function Layout() {
   return (
     <ConsultaProvider>
       <ScrollManager />
+      <Canonical />
       <Header />
       <Outlet />
       <Footer />

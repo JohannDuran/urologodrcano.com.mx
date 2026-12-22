@@ -30,6 +30,11 @@ Todo el contenido está en `src/data/procedures.ts`; las ilustraciones son SVG p
 Los textos son información general adaptada de MedlinePlus (NIH): **el Dr. Cano debe revisarlos antes de publicar**.
 Para agregar un procedimiento: nueva entrada en `PROCEDURES` (y, si hace falta, una escena nueva en `Plate.tsx`).
 
+## SEO y dominio
+
+- El dominio oficial está en `src/data/routes.ts` (`SITE_URL`) y, escrito a mano, en `index.html` y `public/robots.txt`.
+- `sitemap.xml` y `llms.txt` se generan en cada `pnpm build` (`seo-files.ts`). Una ruta nueva se agrega a `PAGES` en `src/data/routes.ts`; los procedimientos y artículos entran solos.
+
 ## Estructura
 
 ```

@@ -1,0 +1,18 @@
+# Todo el sitio es público, también para los buscadores con IA.
+# (OAI-SearchBot y ChatGPT-User: ChatGPT; PerplexityBot: Perplexity; Claude-SearchBot: Claude;
+# Google-Extended: Gemini; GPTBot y ClaudeBot: además recopilan contenido para entrenar modelos.)
+User-agent: *
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://urologodrcano.com/sitemap.xml
