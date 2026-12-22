@@ -2,7 +2,7 @@
  * Páginas informativas de cada procedimiento del menú «Procedimientos» y «Otras cirugías».
  *
  * Los textos son información general para pacientes, adaptada de MedlinePlus (Biblioteca
- * Nacional de Medicina de EE. UU.) y redactada de forma conservadora: sin cifras de éxito ni
+ * Nacional de Medicina de EE. UU.) y de las demás fuentes citadas en cada página, y redactada de forma conservadora: sin cifras de éxito ni
  * promesas. El Dr. Cano debe revisarlos y ajustarlos a su práctica antes de publicar.
  *
  * Este módulo es pesado: solo lo cargan las páginas de procedimientos (carga diferida).
@@ -283,7 +283,94 @@ const CONTENT: Record<string, ProcedureContent> = {
         url: 'https://medlineplus.gov/spanish/ency/patientinstructions/000301.htm',
       },
     ],
-    related: ['reseccion-transuretral-de-prostata', 'nefrectomia-laparoscopica'],
+    related: ['prostatectomia-radical-laparoscopica', 'reseccion-transuretral-de-prostata'],
+  },
+  'prostatectomia-radical-laparoscopica': {
+    metaDescription:
+      'Prostatectomía radical laparoscópica (PRL) en Mérida para cáncer de próstata localizado: cómo se realiza, recuperación y riesgos. Dr. Vicente E. Cano Pérez.',
+    facts: [
+      { label: 'Cómo se entra', value: 'Varias incisiones pequeñas en el abdomen' },
+      { label: 'Hospital', value: 'Con frecuencia, de 1 a 4 días' },
+      { label: 'Sonda urinaria', value: 'De unos días a unas semanas' },
+    ],
+    what: [
+      'La prostatectomía radical laparoscópica (PRL) extirpa toda la próstata y las vesículas seminales para tratar el cáncer de próstata. Es la misma cirugía que la prostatectomía radical abierta, pero se hace a través de varias incisiones pequeñas en lugar de una grande.',
+      'Por una de las incisiones entra el laparoscopio, un tubo delgado con una cámara que muestra el interior del abdomen en una pantalla. Por las demás entran los instrumentos con los que trabaja el cirujano.',
+      'Frente a la cirugía abierta, la laparoscopía suele asociarse con menos sangrado durante la operación. El control de la orina al año suele ser parecido con las dos técnicas. No todos los pacientes son candidatos: lo definimos contigo.',
+    ],
+    when: [
+      'Cáncer de próstata que sigue dentro de la glándula (localizado).',
+      'Salud general que permita una cirugía mayor con anestesia y una expectativa de vida de al menos 10 años.',
+      'Cuando, tras revisar tu biopsia, tu PSA y tus estudios de imagen, la cirugía es una buena opción para ti.',
+      'Las cirugías previas en el abdomen u otras enfermedades pueden hacer que convenga otra técnica. También hablamos de vigilancia y de radioterapia cuando son opciones válidas.',
+    ],
+    steps: [
+      {
+        title: 'Valoración y preparación',
+        text: 'Revisamos tus estudios y que enfermedades como diabetes, hipertensión o del corazón estén controladas. Te indicamos qué medicamentos suspender antes de operar.',
+      },
+      {
+        title: 'Anestesia e incisiones',
+        text: 'Una vez con anestesia, se hacen varias incisiones pequeñas en el abdomen para la cámara y los instrumentos.',
+      },
+      {
+        title: 'Extirpación',
+        text: 'Guiado por la cámara, el cirujano separa y retira la próstata y las vesículas seminales, con el menor daño posible a los nervios y vasos cercanos. Si hace falta, también retira ganglios de la pelvis.',
+      },
+      {
+        title: 'Reconstrucción',
+        text: 'Se vuelve a unir la uretra con el cuello de la vejiga para que la orina siga su camino normal.',
+      },
+      {
+        title: 'Sonda y drenaje',
+        text: 'Se deja una sonda en la vejiga para drenar la orina y, a veces, un drenaje temporal en el abdomen.',
+      },
+    ],
+    recovery: [
+      'Te animamos a caminar pronto, por lo general desde el día siguiente a la cirugía.',
+      'Te vas a casa con una sonda urinaria. Te explicamos cómo cuidarla y cuándo se retira.',
+      'Aunque las incisiones sean pequeñas, es una cirugía mayor: evita cargar cosas pesadas y los esfuerzos intensos hasta que te lo autoricemos.',
+      'Al principio puede haber escapes de orina, que suelen mejorar con el tiempo. Los ejercicios de Kegel ayudan.',
+      'La erección puede verse afectada y tardar meses en mejorar. Ya no habrá salida de semen, porque se retiran la próstata y las vesículas seminales.',
+      'Después de la cirugía te hacemos controles periódicos con análisis de PSA.',
+    ],
+    alert: [
+      'Fiebre mayor de 38 °C.',
+      'No poder orinar, o sonda bloqueada o que se salió.',
+      'Dolor abdominal intenso o que va en aumento.',
+      'Herida roja, caliente o con secreción.',
+      'Dolor, enrojecimiento o hinchazón en una pierna, o falta de aire.',
+    ],
+    risks: [
+      'Escape de orina (incontinencia).',
+      'Problemas de erección.',
+      'Lesión del recto (poco frecuente).',
+      'Estrechez de la uretra por tejido cicatricial.',
+      'Que durante la operación sea necesario cambiar a cirugía abierta.',
+      'Los riesgos propios de cualquier cirugía mayor: sangrado, infección y coágulos.',
+    ],
+    faq: [
+      {
+        q: '¿Qué diferencia hay con la prostatectomía radical abierta?',
+        a: 'El objetivo es el mismo: retirar toda la próstata. Cambia la forma de llegar a ella. En la abierta se hace una incisión grande, y en la laparoscópica varias pequeñas, con ayuda de una cámara.',
+      },
+      {
+        q: '¿Es lo mismo que la cirugía robótica?',
+        a: 'No. La cirugía robótica también usa incisiones pequeñas, pero el cirujano mueve los instrumentos desde una consola. En la laparoscópica los maneja directamente.',
+      },
+      {
+        q: '¿Voy a perder el control de la orina?',
+        a: 'Es frecuente tener escapes al principio, y suelen mejorar en los meses siguientes. En algunos hombres persisten. Lo hablamos con franqueza antes de operar.',
+      },
+    ],
+    sources: [
+      { label: 'MedlinePlus: Prostatectomía radical', url: `${MEDLINE}/007300.htm` },
+      {
+        label: 'International Braz J Urol: Laparoscopic radical prostatectomy, a review (en inglés)',
+        url: 'https://www.brazjurol.com.br/march_april_2009/Bove_ing_125_139.htm',
+      },
+    ],
+    related: ['prostatectomia-radical', 'cirugia-laser-de-prostata-holep'],
   },
   'reseccion-transuretral-de-prostata': {
     metaDescription:
@@ -359,7 +446,95 @@ const CONTENT: Record<string, ProcedureContent> = {
       },
     ],
     sources: [{ label: 'MedlinePlus: Resección transuretral de la próstata', url: `${MEDLINE}/002996.htm` }],
-    related: ['prostatectomia-radical', 'reseccion-transuretral-de-vejiga'],
+    related: ['cirugia-laser-de-prostata-holep', 'prostatectomia-radical'],
+  },
+  'cirugia-laser-de-prostata-holep': {
+    metaDescription:
+      'Cirugía láser de próstata HoLEP en Mérida para el crecimiento prostático benigno: cómo se realiza, recuperación y riesgos. Dr. Vicente E. Cano Pérez.',
+    facts: [
+      { label: 'Cómo se entra', value: 'Por la uretra, sin cortes' },
+      { label: 'Anestesia', value: 'General o regional' },
+      { label: 'Hospital', value: 'El mismo día o una noche' },
+    ],
+    what: [
+      'HoLEP son las siglas en inglés de «enucleación de la próstata con láser de holmio». Es una cirugía para el crecimiento benigno de la próstata, que aprieta la uretra y dificulta orinar.',
+      'El urólogo entra por la uretra con un endoscopio, sin cortes en la piel. Con el láser separa el tejido que obstruye, lo lleva a la vejiga y ahí lo corta en trozos pequeños para extraerlo.',
+      'Puede usarse en próstatas de distintos tamaños, y es una opción útil cuando la próstata es grande. No es un tratamiento para el cáncer de próstata.',
+    ],
+    when: [
+      'Chorro débil, goteo al final o necesidad de esforzarte para orinar.',
+      'Despertar varias veces en la noche a orinar o sentir urgencia.',
+      'Imposibilidad de orinar (retención) o infecciones urinarias repetidas.',
+      'Cálculos en la vejiga causados por la obstrucción.',
+      'Síntomas que no mejoran con medicamentos.',
+    ],
+    steps: [
+      {
+        title: 'Valoración y estudios',
+        text: 'Revisamos tus síntomas, el tamaño de tu próstata y tus medicamentos, sobre todo si tomas anticoagulantes.',
+      },
+      {
+        title: 'Anestesia',
+        text: 'Puede ser general, o regional (te adormece de la cintura hacia abajo).',
+      },
+      {
+        title: 'Separación con láser',
+        text: 'El endoscopio avanza por la uretra hasta la próstata. La fibra láser separa el tejido que obstruye.',
+      },
+      {
+        title: 'Extracción del tejido',
+        text: 'El tejido pasa a la vejiga, se corta en trozos pequeños y se extrae. Después se envía a estudio.',
+      },
+      {
+        title: 'Sonda',
+        text: 'Se deja una sonda en la vejiga. Muchas veces se retira al día siguiente, aunque en algunos casos se queda varios días.',
+      },
+    ],
+    recovery: [
+      'Puede haber ardor, urgencia o necesidad de orinar con frecuencia las primeras semanas.',
+      'Es normal ver algo de sangre en la orina de forma intermitente durante algunas semanas.',
+      'Son frecuentes los escapes de orina temporales. Suelen mejorar en unas semanas, y los ejercicios de Kegel ayudan.',
+      'Muchos pacientes vuelven a sus actividades cotidianas en 1 o 2 semanas. Evita cargar cosas pesadas y los esfuerzos intensos hasta que te lo autoricemos.',
+    ],
+    alert: [
+      'Fiebre o escalofríos.',
+      'No poder orinar.',
+      'Sangrado abundante o con coágulos.',
+      'Dolor intenso en la parte baja del abdomen.',
+    ],
+    risks: [
+      'Eyaculación retrógrada o sin salida de semen: es muy frecuente. No es dañina, pero puede afectar la fertilidad.',
+      'Escape de orina, casi siempre temporal.',
+      'Infección urinaria o sangrado.',
+      'Necesidad de volver a colocar la sonda por unos días.',
+      'Estrechez de la uretra o problemas de erección (poco frecuentes).',
+      'Que algunos síntomas no mejoren por completo.',
+    ],
+    faq: [
+      {
+        q: '¿Qué diferencia hay con la RTUP?',
+        a: 'Las dos se hacen por la uretra y tratan el crecimiento benigno. La RTUP retira el tejido en fragmentos con un asa. El HoLEP lo separa con láser en porciones completas y después lo extrae. Te decimos cuál conviene según tu próstata y tu salud.',
+      },
+      {
+        q: '¿El HoLEP trata el cáncer de próstata?',
+        a: 'No. Trata el crecimiento benigno. El tejido que se retira se estudia, y a veces ahí se detecta un cáncer que no se conocía. Como queda parte de la próstata, debes continuar con tus revisiones.',
+      },
+      {
+        q: '¿Voy a poder tener relaciones sexuales?',
+        a: 'Sí, cuando te lo autoricemos. Lo más común es que salga poco semen o nada al eyacular. Si planeas tener hijos, dínoslo antes de operar.',
+      },
+    ],
+    sources: [
+      {
+        label: 'Cleveland Clinic: HoLEP (en inglés)',
+        url: 'https://my.clevelandclinic.org/health/treatments/17917-holmium-laser-enucleation-of-the-prostate-holep',
+      },
+      {
+        label: 'Cambridge University Hospitals, NHS: HoLEP (en inglés)',
+        url: 'https://www.cuh.nhs.uk/patient-information/holmium-laser-enucleation-of-the-prostate-holep/',
+      },
+    ],
+    related: ['reseccion-transuretral-de-prostata', 'prostatectomia-radical-laparoscopica'],
   },
   'nefrectomia-laparoscopica': {
     metaDescription:

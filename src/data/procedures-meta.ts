@@ -8,7 +8,9 @@ export type PlateId =
   | 'litotricia'
   | 'percutanea'
   | 'prostatectomia'
+  | 'prostatectomia-laparoscopica'
   | 'rtup'
+  | 'holep'
   | 'nefrectomia'
   | 'rtuv'
   | 'vasectomia'
@@ -82,6 +84,15 @@ export const PROCEDURE_META: ProcedureMeta[] = [
     key: ['Próstata (se extirpa)', 'Vesículas seminales', 'Uretra, que se une de nuevo al cuello de la vejiga'],
   },
   {
+    slug: 'prostatectomia-radical-laparoscopica',
+    menuLabel: 'Prostatectomía radical laparoscópica (PRL)',
+    name: 'Prostatectomía radical laparoscópica (PRL)',
+    groupId: 'prostata',
+    tagline: 'Extirpa la próstata con cáncer localizado a través de incisiones pequeñas y con una cámara.',
+    plate: 'prostatectomia-laparoscopica',
+    key: ['Próstata y vesículas seminales (se extirpan)', 'Instrumentos por incisiones pequeñas', 'Laparoscopio (cámara)'],
+  },
+  {
     slug: 'reseccion-transuretral-de-prostata',
     menuLabel: 'Resección transuretral de próstata',
     name: 'Resección transuretral de próstata (RTUP)',
@@ -89,6 +100,15 @@ export const PROCEDURE_META: ProcedureMeta[] = [
     tagline: 'Retira el tejido que obstruye el paso de la orina, sin incisiones externas.',
     plate: 'rtup',
     key: ['Próstata agrandada', 'Resectoscopio (por la uretra)', 'Canal ampliado para orinar'],
+  },
+  {
+    slug: 'cirugia-laser-de-prostata-holep',
+    menuLabel: 'Cirugía láser de próstata (HoLEP)',
+    name: 'Cirugía láser de próstata (HoLEP)',
+    groupId: 'prostata',
+    tagline: 'Retira con láser el tejido prostático que obstruye el paso de la orina, sin cortes en la piel.',
+    plate: 'holep',
+    key: ['Tejido prostático que obstruye', 'Fibra láser de holmio', 'Endoscopio (por la uretra)'],
   },
   {
     slug: 'nefrectomia-laparoscopica',
