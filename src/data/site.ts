@@ -82,6 +82,8 @@ export const IMAGES = {
   logo: asset('descarga__1_-removebg-preview.png'),
   hero: asset('urologo-en-merida.jpg'),
   laser: asset('urologos-en-merida-yucatan.jpg'),
+  /** Foto del doctor en la consola de cirugía robótica (solo local, sin respaldo remoto). */
+  consolaRobotica: { src: '/images/doctor/dr-cano-consola-robotica.webp', fallback: '/images/doctor/dr-cano-consola-robotica.webp' },
   percutanea: asset('clinica-de-urologia-en-merida.jpg'),
   laparoscopica: asset('cirugia-urologica-en-merida.jpg'),
   certs: [

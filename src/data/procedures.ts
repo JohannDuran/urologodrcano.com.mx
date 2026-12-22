@@ -39,9 +39,9 @@ const CONTENT: Record<string, ProcedureContent> = {
     metaDescription:
       'Litotricia láser en Mérida: cómo se realiza, cuándo se recomienda, recuperación y riesgos. Información del Dr. Vicente E. Cano Pérez, urólogo certificado.',
     photo: {
-      image: IMAGES.laser,
-      alt: 'Cirugía láser urológica en Mérida, Yucatán',
-      caption: 'Cirugía láser urológica en Mérida, Yucatán.',
+      image: IMAGES.consolaRobotica,
+      alt: 'El Dr. Vicente E. Cano Pérez operando la consola de un sistema de cirugía robótica',
+      caption: 'El Dr. Cano en la consola de un sistema de cirugía robótica.',
     },
     facts: [
       { label: 'Cómo se entra', value: 'Por las vías urinarias, sin cortes' },
