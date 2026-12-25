@@ -1023,11 +1023,24 @@
   transform: scale(0.97);
 }
 .sel-info {
+  display: grid;
   margin-top: 1rem;
   min-height: 7.75rem;
   padding: 0.9rem 1rem;
   border-radius: 1rem;
   background: rgb(255 255 255 / 0.05);
+}
+.sel-info-item {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.sel-info-item[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
 }
 .sel-info-name {
   font-family: var(--font-display);

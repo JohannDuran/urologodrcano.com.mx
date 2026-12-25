@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { GROUPS, PROCEDURE_META, procedurePath } from '@/data/procedures-meta'
 import { cn } from '@/lib/cn'
@@ -15,14 +15,26 @@ export function Selector({ onFocus }: Props) {
   const [hover, setHover] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
 
-  const show = (slug: string | null) => onFocus(slug ? (PROCEDURE_PARTS[slug] ?? []) : [])
   const active = hover ?? picked
-  const meta = PROCEDURE_META.find((p) => p.slug === active)
-  const group = meta ? GROUPS.find((g) => g.id === meta.groupId) : undefined
+
+  useEffect(() => {
+    onFocus(active ? (PROCEDURE_PARTS[active] ?? []) : [])
+  }, [active, onFocus])
 
   return (
     <div className="sel">
-      <div className="sel-panel" data-lenis-prevent>
+      {/* La vista previa se quita al salir del panel, no de cada botón: así no parpadea
+          al cruzar los huecos y se puede llegar al enlace de la explicación. */}
+      <div
+        className="sel-panel"
+        data-lenis-prevent
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') setHover(null)
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setHover(null)
+        }}
+      >
         <h1 className="sel-title">Elige tu procedimiento</h1>
         <p className="sel-hint">Pasa el cursor o toca uno y mira qué parte del cuerpo interviene.</p>
 
@@ -42,20 +54,12 @@ export function Selector({ onFocus }: Props) {
                       data-on={active === p.slug ? '' : undefined}
                       className="sel-chip"
                       onPointerEnter={(e) => {
-                        if (e.pointerType !== 'mouse') return
-                        setHover(p.slug)
-                        show(p.slug)
+                        if (e.pointerType === 'mouse') setHover(p.slug)
                       }}
-                      onPointerLeave={(e) => {
-                        if (e.pointerType !== 'mouse') return
-                        setHover(null)
-                        show(picked)
-                      }}
-                      onFocus={() => show(p.slug)}
-                      onBlur={() => show(picked)}
+                      onFocus={() => setHover(p.slug)}
                       onClick={() => {
                         setPicked(p.slug)
-                        show(p.slug)
+                        setHover(null)
                       }}
                     >
                       {p.menuLabel}
@@ -67,20 +71,23 @@ export function Selector({ onFocus }: Props) {
           })}
         </div>
 
+        {/* Todas las explicaciones ocupan la misma celda: el cuadro mide siempre lo que la más
+            larga y la lista no se mueve bajo el cursor. */}
         <div className="sel-info" aria-live="polite">
-          {meta ? (
-            <>
-              <p className="sel-info-name">{meta.name}</p>
-              <p className="sel-info-text">{meta.tagline}</p>
-              <Link to={procedurePath(meta.slug)} className="sel-link group">
+          <p className={cn('sel-info-item', 'sel-info-text', 'sel-info-empty')} data-on={active ? undefined : ''}>
+            Aquí verás la explicación de cada procedimiento.
+          </p>
+          {PROCEDURE_META.map((p) => (
+            <div key={p.slug} className="sel-info-item" data-on={active === p.slug ? '' : undefined}>
+              <p className="sel-info-name">{p.name}</p>
+              <p className="sel-info-text">{p.tagline}</p>
+              <Link to={procedurePath(p.slug)} className="sel-link group">
                 Ver información completa
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
-              {group && <span className="sr-only">{group.title}</span>}
-            </>
-          ) : (
-            <p className={cn('sel-info-text', 'sel-info-empty')}>Aquí verás la explicación de cada procedimiento.</p>
-          )}
+              <span className="sr-only">{GROUPS.find((g) => g.id === p.groupId)?.title}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

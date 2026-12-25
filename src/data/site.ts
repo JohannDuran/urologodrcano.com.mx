@@ -19,9 +19,9 @@ function mapsRoute(destination: string) {
  * Formato: 52 (México) + 10 dígitos, sin espacios ni signos.
  */
 export const WHATSAPP = {
-  /** Recibe los mensajes del formulario de consulta (botones "Agendar" que abren el formulario). */
+  /** Recibe los mensajes del formulario de consulta (botones "Agendar" y botón flotante). */
   consultas: '529993570999',
-  /** Recibe los mensajes directos: botón flotante, enlaces de WhatsApp y botones con mensaje propio. */
+  /** Recibe los mensajes directos: enlaces de WhatsApp y botones con mensaje propio. */
   pacientes: '529991293522',
 } as const
 
