@@ -1,10 +1,12 @@
 import { MessageCircle, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { FOOTER, whatsappLink } from '@/data/site'
+import { useConsulta } from '@/components/ConsultaProvider'
+import { FOOTER } from '@/data/site'
 
-/** Botón flotante de WhatsApp con el mensaje del sitio original. */
+/** Botón flotante de WhatsApp: abre el formulario de consulta, que arma el mensaje. */
 export function WhatsAppFab() {
   const [bubble, setBubble] = useState(false)
+  const consulta = useConsulta()
 
   useEffect(() => {
     const show = window.setTimeout(() => setBubble(true), 4500)
@@ -31,16 +33,19 @@ export function WhatsAppFab() {
         </div>
       )}
 
-      <a
-        href={whatsappLink('Hola Dr. Cano, necesito información.')}
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setBubble(false)
+          consulta?.open()
+        }}
         aria-label="Escribir por WhatsApp"
         className="relative flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.7)] transition hover:scale-105 active:scale-95"
       >
         <span aria-hidden className="absolute inset-0 animate-pulse-ring rounded-full bg-[#25D366]" />
         <MessageCircle className="relative size-7" />
-      </a>
+      </button>
     </div>
   )
 }
