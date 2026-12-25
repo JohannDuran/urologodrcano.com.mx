@@ -6,7 +6,10 @@ import { useConsulta } from '@/components/ConsultaProvider'
 
 type CtaProps = {
   children: ReactNode
+  /** Mensaje directo a WhatsApp, sin formulario. Solo para urgencias o ayuda inmediata. */
   message?: string
+  /** Tema que se agrega al formulario de consulta (p. ej. el procedimiento). */
+  about?: string
   variant?: 'primary' | 'light' | 'ghost'
   size?: 'md' | 'lg'
   className?: string
@@ -21,10 +24,11 @@ const variants = {
     'bg-white/60 text-brand-700 ring-1 ring-brand-200 backdrop-blur hover:bg-white hover:ring-brand-300',
 }
 
-/** Botón que abre WhatsApp (todos los CTA del sitio original apuntan ahí). */
+/** Botón de contacto: abre el formulario de consulta, o WhatsApp directo si trae `message`. */
 export function WhatsAppButton({
   children,
   message,
+  about,
   variant = 'primary',
   size = 'md',
   className,
@@ -49,7 +53,7 @@ export function WhatsAppButton({
   // Sin mensaje propio: abre el formulario de consulta (que arma el mensaje de WhatsApp)
   if (!message && consulta) {
     return (
-      <button type="button" data-magnet={magnet} aria-haspopup="dialog" onClick={consulta.open} className={classes}>
+      <button type="button" data-magnet={magnet} aria-haspopup="dialog" onClick={() => consulta.open(about)} className={classes}>
         {content}
       </button>
     )
