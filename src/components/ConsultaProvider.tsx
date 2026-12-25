@@ -2,13 +2,21 @@ import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useSta
 
 const ConsultaModal = lazy(() => import('@/components/ConsultaModal'))
 
-type Ctx = { open: () => void }
+type Ctx = {
+  /** Abre el formulario; `about` es el tema que veía la persona (p. ej. un procedimiento) y se agrega al mensaje. */
+  open: (about?: string) => void
+}
 const ConsultaContext = createContext<Ctx | null>(null)
 
 /** Permite abrir el formulario de consulta desde cualquier botón de "Agendar". */
 export function ConsultaProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false)
-  const open = useCallback(() => setOpen(true), [])
+  const [about, setAbout] = useState<string>()
+  const open = useCallback((topic?: string) => {
+    setAbout(topic)
+    setOpen(true)
+  }, [])
+  const close = useCallback(() => setOpen(false), [])
   const value = useMemo(() => ({ open }), [open])
 
   return (
@@ -16,7 +24,7 @@ export function ConsultaProvider({ children }: { children: ReactNode }) {
       {children}
       {isOpen && (
         <Suspense fallback={null}>
-          <ConsultaModal onClose={() => setOpen(false)} />
+          <ConsultaModal about={about} onClose={close} />
         </Suspense>
       )}
     </ConsultaContext.Provider>

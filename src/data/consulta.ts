@@ -145,14 +145,15 @@ export function validateConsulta(f: ConsultaForm): ConsultaErrors {
 
 const line = (label: string, value: string) => (value.trim() ? `*${label}:* ${value.trim()}` : '')
 
-/** Mensaje de WhatsApp con los datos del formulario (omite lo que se dejó en blanco). */
-export function buildConsultaMessage(f: ConsultaForm): string {
+/** Mensaje de WhatsApp con los datos del formulario (omite lo que se dejó en blanco). `about`: tema de la página. */
+export function buildConsultaMessage(f: ConsultaForm, about = ''): string {
   const antecedentes = f.antecedentes.length ? f.antecedentes.join(', ') : ''
   const rows = [
     line('Nombre', f.nombre),
     line('Edad', `${f.edad} años`),
     line('Sexo', f.sexo),
     line('Teléfono', f.telefono),
+    line('Me interesa', about),
     line('Motivo de consulta', f.motivo),
     line('Síntomas', f.sintomas),
     line('Tiempo con la molestia', f.tiempo),

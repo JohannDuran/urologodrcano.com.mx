@@ -216,7 +216,7 @@ export function BlogIndex() {
                 >
                   Ver todos
                 </button>
-                <WhatsAppButton message={`Hola Dr. Cano, tengo una duda sobre: ${query || 'un tema urológico'}.`}>
+                <WhatsAppButton about={query.trim() || undefined}>
                   Preguntar al doctor
                 </WhatsAppButton>
               </div>

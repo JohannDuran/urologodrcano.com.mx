@@ -17,8 +17,6 @@ import {
 import { NotFound } from '@/pages/NotFound'
 import { cn } from '@/lib/cn'
 
-const askMessage = (name: string) => `Hola Dr. Cano, me gustaría recibir información sobre: ${name}.`
-
 /** Cambia título y descripción de la pestaña mientras se ve la página. */
 function usePageMeta(title: string, description: string) {
   useEffect(() => {
@@ -163,7 +161,6 @@ function ProcedureContent({ p }: { p: Procedure }) {
     { id: 'preguntas', label: 'Preguntas frecuentes' },
   ]
   const active = useActiveSection(sections.map((s) => s.id))
-  const message = askMessage(p.name)
 
   return (
     <main id="contenido">
@@ -198,7 +195,7 @@ function ProcedureContent({ p }: { p: Procedure }) {
             </dl>
 
             <div className="mt-9 flex flex-wrap gap-3">
-              <WhatsAppButton size="lg" message={message} className="w-full sm:w-auto">
+              <WhatsAppButton size="lg" about={p.name} className="w-full sm:w-auto">
                 Consultar por WhatsApp
               </WhatsAppButton>
               <a
@@ -369,7 +366,7 @@ function ProcedureContent({ p }: { p: Procedure }) {
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
               Escríbele al Dr. Cano. Te respondemos por WhatsApp.
             </p>
-            <WhatsAppButton className="mt-4 w-full" message={message}>
+            <WhatsAppButton className="mt-4 w-full" about={p.name}>
               Consultar ahora
             </WhatsAppButton>
             <a
@@ -397,7 +394,7 @@ function ProcedureContent({ p }: { p: Procedure }) {
                 tratamiento conviene en tu caso.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <WhatsAppButton size="lg" variant="light" message={message}>
+                <WhatsAppButton size="lg" variant="light" about={p.name}>
                   Agendar una cita
                 </WhatsAppButton>
                 <a

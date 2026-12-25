@@ -59,7 +59,6 @@ export function Conditions() {
             <WhatsAppButton
               variant="light"
               size="lg"
-              message="Hola Dr. Cano, tengo un padecimiento urológico y me gustaría recibir más información."
             >
               {CONDITIONS.otherCta}
             </WhatsAppButton>

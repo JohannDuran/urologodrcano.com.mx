@@ -61,7 +61,7 @@ export function ProceduresIndex() {
             <h2 className="font-display text-xl font-semibold">¿No encuentras tu caso?</h2>
             <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{PROCEDURES_DISCLAIMER}</p>
           </div>
-          <WhatsAppButton message="Hola Dr. Cano, me gustaría recibir información sobre un procedimiento urológico.">
+          <WhatsAppButton>
             Escribirnos por WhatsApp
           </WhatsAppButton>
         </div>

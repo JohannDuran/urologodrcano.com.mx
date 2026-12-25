@@ -44,7 +44,7 @@ export function Insurers() {
           ))}
           <li className="ins-tile ins-tile-cta" style={{ '--i': INSURERS.items.length } as CSSProperties}>
             {consulta ? (
-              <button type="button" className="ins-cta" aria-haspopup="dialog" onClick={consulta.open}>
+              <button type="button" className="ins-cta" aria-haspopup="dialog" onClick={() => consulta.open()}>
                 <CtaContent />
               </button>
             ) : (

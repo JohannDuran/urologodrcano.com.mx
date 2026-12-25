@@ -63,7 +63,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-export default function ConsultaModal({ onClose }: { onClose: () => void }) {
+export default function ConsultaModal({ about, onClose }: { about?: string; onClose: () => void }) {
   const uid = useId().replace(/:/g, '')
   const id = (n: string) => `${uid}-${n}`
   const [f, setF] = useState<ConsultaForm>(EMPTY_FORM)
@@ -135,7 +135,7 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
     }
     // Se abre WhatsApp con el mensaje ya escrito (un enlace real evita que el navegador lo bloquee)
     const a = document.createElement('a')
-    a.href = whatsappLink(buildConsultaMessage(f), 'consultas')
+    a.href = whatsappLink(buildConsultaMessage(f, about), 'consultas')
     a.target = '_blank'
     a.rel = 'noopener noreferrer'
     document.body.appendChild(a)
@@ -165,6 +165,9 @@ export default function ConsultaModal({ onClose }: { onClose: () => void }) {
             <p className="mt-1 text-sm text-ink-soft">
               Cuéntanos lo básico y armamos tu mensaje de WhatsApp. Los campos con * son necesarios.
             </p>
+            {about && (
+              <p className="mt-2 text-sm font-medium text-brand-700">Tu consulta es sobre: {about}</p>
+            )}
           </div>
           <button
             type="button"

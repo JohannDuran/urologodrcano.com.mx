@@ -188,7 +188,7 @@ export function BlogPost() {
                       className="mt-6"
                       variant="light"
                       size="lg"
-                      message={`Hola Dr. Cano, leí su artículo «${post.title}» y me gustaría agendar una cita.`}
+                      about={`Artículo «${post.title}»`}
                     >
                       Consultar con el Dr. Cano
                     </WhatsAppButton>
